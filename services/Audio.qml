@@ -52,6 +52,11 @@ Singleton {
         }
     }
 
+    function setSourceMuted(muted: bool): void {
+	if (source?.ready && source?.audio)
+    	    source.audio.muted = muted;
+    }
+
     function incrementSourceVolume(amount: real): void {
         setSourceVolume(sourceVolume + (amount || GlobalConfig.services.audioIncrement));
     }

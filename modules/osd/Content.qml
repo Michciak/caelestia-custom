@@ -31,6 +31,38 @@ Item {
         anchors.horizontalCenterOffset: CUtils.clamp(Tokens.padding.large - Config.border.thickness, 0, Tokens.padding.large) / 2
         spacing: Tokens.spacing.medium
 
+	// Microphone
+        WrappedLoader {
+    	    shouldBeActive: Config.osd.enableMicrophone && (!Config.osd.enableBrightness || !root.screenState.session)
+	    itemHeight: Tokens.sizes.osd.sliderWidth
+
+	    sourceComponent: CustomMouseArea {
+	        implicitWidth: Tokens.sizes.osd.sliderWidth
+	        implicitHeight: Tokens.sizes.osd.sliderWidth
+
+	        onClicked: Audio.setSourceMuted(!root.sourceMuted)
+
+	        StyledRect {
+		    anchors.centerIn: parent
+
+		    width: Tokens.sizes.osd.sliderWidth
+		    height: Tokens.sizes.osd.sliderWidth
+
+		    color: Colours.palette.m3inverseSurface
+		    radius: Tokens.rounding.full
+
+		    MaterialIcon {
+ 		        anchors.centerIn: parent
+
+		        text: Icons.getMicVolumeIcon(root.sourceVolume, root.sourceMuted)
+		        color: Colours.palette.m3inverseOnSurface
+		        font: Tokens.font.icon.medium
+		        enabled: false
+		    }
+		}
+	    }
+	}
+
         // Speaker volume
         CustomMouseArea {
             function onWheel(event: WheelEvent) {
@@ -54,30 +86,26 @@ Item {
         }
 
         // Microphone volume
-        WrappedLoader {
-            shouldBeActive: Config.osd.enableMicrophone && (!Config.osd.enableBrightness || !root.screenState.session)
-
-            sourceComponent: CustomMouseArea {
-                function onWheel(event: WheelEvent) {
-                    if (event.angleDelta.y > 0)
-                        Audio.incrementSourceVolume();
-                    else if (event.angleDelta.y < 0)
-                        Audio.decrementSourceVolume();
-                }
-
-                implicitWidth: Tokens.sizes.osd.sliderWidth
-                implicitHeight: Tokens.sizes.osd.sliderHeight
-
-                FilledSlider {
-                    anchors.fill: parent
-
-                    icon: Icons.getMicVolumeIcon(value, root.sourceMuted)
-                    value: root.sourceVolume
-                    to: GlobalConfig.services.maxVolume
-                    onMoved: Audio.setSourceVolume(value)
-                }
-            }
-        }
+//        WrappedLoader {
+//            shouldBeActive: Config.osd.enableMicrophone && (!Config.osd.enableBrightness || !root.screenState.session)
+//
+//            sourceComponent: CustomMouseArea {
+//                function onWheel(event: WheelEvent) {
+//                    if (event.angleDelta.y > 0)
+//                        Audio.incrementSourceVolume();
+//                    else if (event.angleDelta.y < 0)
+//                        Audio.decrementSourceVolume();
+//                }
+//
+//                implicitWidth: Tokens.sizes.osd.sliderWidth
+//                implicitHeight: Tokens.sizes.osd.sliderHeight
+//
+//                MaterialIcon {
+//                    anchors.centerIn: parent
+//                    text: Icons.getMicVolumeIcon(root.sourceVolume, root.sourceMuted)
+//                }
+//            }
+//        }
 
         // Brightness
         WrappedLoader {
@@ -110,9 +138,10 @@ Item {
 
     component WrappedLoader: Loader {
         required property bool shouldBeActive
+        property real itemHeight: Tokens.sizes.osd.sliderHeight
 
         asynchronous: true
-        Layout.preferredHeight: shouldBeActive ? Tokens.sizes.osd.sliderHeight : 0
+        Layout.preferredHeight: shouldBeActive ? itemHeight : 0
         opacity: shouldBeActive ? 1 : 0
         active: opacity > 0
         visible: active
