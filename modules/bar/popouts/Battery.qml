@@ -12,8 +12,36 @@ Column {
     spacing: Tokens.spacing.medium
     width: Tokens.sizes.bar.batteryWidth
 
+    readonly property bool hasBattery: UPower.displayDevice.isLaptopBattery
+    readonly property bool charging: hasBattery && [
+        UPowerDeviceState.Charging,
+        UPowerDeviceState.FullyCharged,
+        UPowerDeviceState.PendingCharge
+    ].includes(UPower.displayDevice.state)
+
+    function powerText(): string {
+        if (!hasBattery)
+            return qsTr("Power: unavailable");
+
+        if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
+            return qsTr("Fully charged");
+
+        const rate = UPower.displayDevice.changeRate;
+        if (Math.abs(rate) < 0.05)
+            return qsTr(charging ? "Charging: --" : "Drawing: --");
+
+        return qsTr(charging ? "Charging: %1 W" : "Drawing: %1 W")
+            .arg(Math.abs(rate).toFixed(1));
+    }
+
     StyledText {
-        text: UPower.displayDevice.isLaptopBattery ? qsTr("Remaining: %1%").arg(Math.round(UPower.displayDevice.percentage * 100)) : qsTr("No battery detected")
+        text: root.hasBattery
+            ? qsTr("Remaining: %1%").arg(Math.round(UPower.displayDevice.percentage * 100))
+            : qsTr("No battery detected")
+    }
+
+    StyledText {
+        text: root.powerText()
     }
 
     StyledText {
@@ -33,7 +61,19 @@ Column {
             return comps.join(", ") || fallback;
         }
 
-        text: UPower.displayDevice.isLaptopBattery ? qsTr("Time %1: %2").arg(UPower.onBattery ? "remaining" : "until charged").arg(UPower.onBattery ? formatSeconds(UPower.displayDevice.timeToEmpty, "Calculating...") : formatSeconds(UPower.displayDevice.timeToFull, "Fully charged!")) : qsTr("Power profile: %1").arg(PowerProfile.toString(PowerProfiles.profile))
+        text: root.hasBattery
+            ? qsTr("Time %1: %2")
+                .arg(
+                    UPower.onBattery ? "remaining" : "until charged"
+                )
+                .arg(
+                    UPower.onBattery
+                        ? formatSeconds(UPower.displayDevice.timeToEmpty, "Calculating...")
+                        : formatSeconds(UPower.displayDevice.timeToFull, "Fully charged!")
+                )
+            : qsTr("Power profile: %1").arg(
+                PowerProfile.toString(PowerProfiles.profile)
+            )
     }
 
     Loader {
@@ -87,7 +127,11 @@ Column {
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
 
-                    text: qsTr("Reason: %1").arg(PerformanceDegradationReason.toString(PowerProfiles.degradationReason))
+                    text: qsTr("Reason: %1").arg(
+                        PerformanceDegradationReason.toString(
+                            PowerProfiles.degradationReason
+                        )
+                    )
                     color: Colours.palette.m3onError
                 }
             }
@@ -99,17 +143,30 @@ Column {
 
         property string current: {
             const p = PowerProfiles.profile;
+
             if (p === PowerProfile.PowerSaver)
                 return saver.icon;
             if (p === PowerProfile.Performance)
                 return perf.icon;
+
             return balance.icon;
         }
 
         anchors.horizontalCenter: parent.horizontalCenter
 
-        implicitWidth: saver.implicitHeight + balance.implicitHeight + perf.implicitHeight + Tokens.padding.medium * 2 + Tokens.spacing.largeIncreased * 2
-        implicitHeight: Math.max(saver.implicitHeight, balance.implicitHeight, perf.implicitHeight) + Tokens.padding.small
+        implicitWidth:
+            saver.implicitHeight +
+            balance.implicitHeight +
+            perf.implicitHeight +
+            Tokens.padding.medium * 2 +
+            Tokens.spacing.largeIncreased * 2
+
+        implicitHeight:
+            Math.max(
+                saver.implicitHeight,
+                balance.implicitHeight,
+                perf.implicitHeight
+            ) + Tokens.padding.small
 
         color: Colours.tPalette.m3surfaceContainer
         radius: Tokens.rounding.full
@@ -201,7 +258,10 @@ Column {
 
         StateLayer {
             radius: Tokens.rounding.full
-            color: profiles.current === parent.icon ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+            color: profiles.current === parent.icon
+                ? Colours.palette.m3onPrimary
+                : Colours.palette.m3onSurface
+
             onClicked: PowerProfiles.profile = parent.profile
         }
 
@@ -212,7 +272,10 @@ Column {
 
             text: parent.icon
             fontStyle: Tokens.font.icon.large
-            color: profiles.current === text ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+            color: profiles.current === text
+                ? Colours.palette.m3onPrimary
+                : Colours.palette.m3onSurfaceVariant
+
             fill: profiles.current === text ? 1 : 0
 
             Behavior on fill {
@@ -223,3 +286,4 @@ Column {
         }
     }
 }
+

@@ -18,6 +18,9 @@ StyledRect {
     required property Flickable container
     required property ScreenState screenState
 
+    property real verticalSwipe: 0
+    property real horizontalSwipe: 0
+
     readonly property list<var> notifs: Notifs.list.filter(n => n.appName === modelData)
     readonly property list<var> activeNotifs: notifs.filter(n => !n.closed)
     readonly property int notifCount: activeNotifs.length
@@ -62,6 +65,97 @@ StyledRect {
 
     Behavior on implicitHeight {
         Anim {}
+    }
+
+    WheelHandler {
+        id: groupVerticalSwipe
+
+        acceptedDevices: PointerDevice.TouchPad
+        orientation: Qt.Vertical
+        target: null
+
+        property real distance: 0
+
+        onWheel: event => {
+            const delta = Math.abs(event.pixelDelta.y) > 0
+                ? event.pixelDelta.y
+                : event.angleDelta.y;
+
+            if (Math.abs(delta) < 0.01)
+                return;
+
+            distance += delta;
+
+            if (Math.abs(distance) >= 50) {
+                if (distance > 0)
+                    root.toggleExpand(true);
+                else
+                    root.toggleExpand(false);
+
+                distance = 0;
+            }
+
+            event.accepted = true;
+        }
+
+        onActiveChanged: {
+            if (!active)
+                distance = 0;
+        }
+    }
+
+    WheelHandler {
+        id: groupHorizontalSwipe
+
+        acceptedDevices: PointerDevice.TouchPad
+        orientation: Qt.Horizontal
+        target: null
+        enabled: !root.expanded
+
+        property real distance: 0
+        property bool clearing: false
+
+        function clearGroup(): void {
+            if (clearing)
+                return;
+
+            clearing = true;
+            distance = 0;
+
+            Qt.callLater(() => {
+                const notifications = root.activeNotifs.slice();
+
+                for (const notif of notifications)
+                    notif.close();
+
+                clearing = false;
+            });
+        }
+
+        onWheel: event => {
+            if (root.expanded || clearing)
+                return;
+
+            const delta = Math.abs(event.pixelDelta.x) > 0
+                ? event.pixelDelta.x
+                : event.angleDelta.x;
+
+            if (Math.abs(delta) < 0.01)
+                return;
+
+            // Only a swipe to the right clears the collapsed group.
+            distance += delta;
+
+            if (distance >= 50)
+                clearGroup();
+
+            event.accepted = true;
+        }
+
+        onActiveChanged: {
+            if (!active)
+                distance = 0;
+        }
     }
 
     RowLayout {

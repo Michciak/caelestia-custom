@@ -62,6 +62,45 @@ LazyListView {
 
             property int startY
 
+            property real horizontalSwipe: 0
+
+            WheelHandler {
+                id: swipeHandler
+
+                acceptedDevices: PointerDevice.TouchPad
+                orientation: Qt.Horizontal
+                target: null
+                enabled: root.expanded
+
+                property real horizontalSwipe: 0
+
+                onWheel: event => {
+                    if (!root.expanded || (notif.modelData?.closed ?? true))
+                        return;
+
+                    const delta = Math.abs(event.pixelDelta.x) > 0
+                        ? event.pixelDelta.x
+                        : event.angleDelta.x;
+
+                    if (Math.abs(delta) < 0.01)
+                        return;
+
+                    notif.horizontalSwipe += delta;
+
+                    if (Math.abs(notif.horizontalSwipe) >= 50) {
+                        notif.modelData.close();
+                        notif.horizontalSwipe = 0;
+                    }
+
+                    event.accepted = true;
+                }
+
+                onActiveChanged: {
+                    if (!active)
+                        notif.horizontalSwipe = 0;
+                }
+            }
+
             Component.onCompleted: modelData?.lock(this)
             Component.onDestruction: modelData?.unlock(this)
 
@@ -73,6 +112,7 @@ LazyListView {
             scale: LazyListView.removing || LazyListView.adding ? 0.7 : 1
 
             hoverEnabled: true
+
             cursorShape: notifInner.body?.hoveredLink ? Qt.PointingHandCursor : pressed ? Qt.ClosedHandCursor : undefined
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             preventStealing: !root.expanded

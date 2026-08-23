@@ -11,10 +11,23 @@ StyledClippingRect {
 
     property real animPerc: UPower.displayDevice.percentage
 
+    readonly property bool charging: [
+        UPowerDeviceState.Charging,
+        UPowerDeviceState.FullyCharged,
+        UPowerDeviceState.PendingCharge
+    ].includes(UPower.displayDevice.state)
+
     color: Colours.palette.m3secondaryContainer
     radius: Tokens.rounding.large
 
-    implicitWidth: Config.dashboard.performance.showCpu || (Config.dashboard.performance.showGpu && Gpu.type !== Gpu.None) || Config.dashboard.performance.showStorage || Config.dashboard.performance.showMemory ? Tokens.sizes.dashboard.perfBattWidth : Tokens.sizes.dashboard.perfBattWidthSingle
+    implicitWidth:
+        Config.dashboard.performance.showCpu ||
+        (Config.dashboard.performance.showGpu && Gpu.type !== Gpu.None) ||
+        Config.dashboard.performance.showStorage ||
+        Config.dashboard.performance.showMemory
+            ? Tokens.sizes.dashboard.perfBattWidth
+            : Tokens.sizes.dashboard.perfBattWidthSingle
+
     implicitHeight: Tokens.sizes.dashboard.perfBattHeight
 
     Behavior on animPerc {
@@ -61,12 +74,30 @@ StyledClippingRect {
         required property color accentColour
         required property color textColour
         required property color subTextColour
-        readonly property bool charging: [UPowerDeviceState.Charging, UPowerDeviceState.FullyCharged, UPowerDeviceState.PendingCharge].includes(UPower.displayDevice.state)
+
+        readonly property bool charging: [
+            UPowerDeviceState.Charging,
+            UPowerDeviceState.FullyCharged,
+            UPowerDeviceState.PendingCharge
+        ].includes(UPower.displayDevice.state)
+
+        readonly property string powerText: {
+            if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
+                return qsTr("Fully charged");
+
+            const rate = UPower.displayDevice.changeRate;
+            if (Math.abs(rate) < 0.05)
+                return qsTr(charging ? "" : "");
+
+            return qsTr(charging ? "%1 W" : "%1 W")
+                .arg(Math.abs(rate).toFixed(1));
+        }
 
         spacing: 0
 
         MaterialIcon {
             Layout.leftMargin: -Tokens.padding.extraSmall
+
             text: "battery_full"
             color: contents.accentColour
             fontStyle: Tokens.font.icon.large
@@ -74,6 +105,7 @@ StyledClippingRect {
 
         StyledText {
             Layout.fillWidth: true
+
             text: qsTr("Battery")
             color: contents.textColour
             font: Tokens.font.body.medium
@@ -85,6 +117,7 @@ StyledClippingRect {
 
         StyledText {
             Layout.alignment: Qt.AlignRight
+
             text: {
                 if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
                     return qsTr("Full");
@@ -98,11 +131,22 @@ StyledClippingRect {
 
                 const hr = Math.floor(s / 3600);
                 const min = Math.floor((s % 3600) / 60);
+
                 if (hr > 0)
                     return `${hr}h ${min}m`;
 
                 return `${min}m`;
             }
+
+            color: contents.subTextColour
+            font: Tokens.font.body.small
+            animate: true
+        }
+
+        StyledText {
+            Layout.alignment: Qt.AlignRight
+
+            text: contents.powerText
             color: contents.subTextColour
             font: Tokens.font.body.small
             animate: true
@@ -145,3 +189,4 @@ StyledClippingRect {
         }
     }
 }
+
