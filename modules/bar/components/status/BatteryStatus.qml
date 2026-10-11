@@ -18,9 +18,16 @@ Item {
     readonly property bool isCharging: [UPowerDeviceState.Charging, UPowerDeviceState.PendingCharge].includes(UPower.displayDevice.state)
     readonly property bool limitReached: BatteryChargeLimit.limitReached && BatteryChargeLimit.batteryAvailable && !UPower.onBattery
 
+    // When plugged in and not at limit: scale relative to charging limit
+    // When at limit or unplugged: show actual level
     readonly property real effectivePercentage: {
         if (!isLaptopBattery) return UPower.displayDevice.percentage;
-        if (limitReached) return 1.0;
+        if (BatteryChargeLimit.ready) {
+            const limit = BatteryChargeLimit.limit / 100.0;
+            const actual = UPower.displayDevice.percentage;
+            if (actual >= limit) return 1.0;
+            return actual / limit;
+        }
         return UPower.displayDevice.percentage;
     }
 
