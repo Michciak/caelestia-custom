@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Services.UPower
 import qs.components
 import qs.services
@@ -25,16 +26,16 @@ Item {
         anchors.centerIn: parent
         spacing: 0
 
-        // Battery icon
-        Item {
+        // Battery icon with overlays
+        StackLayout {
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: batteryIcon.implicitWidth
             implicitHeight: batteryIcon.implicitHeight
 
+            // Main battery icon
             MaterialIcon {
                 id: batteryIcon
 
-                anchors.centerIn: parent
                 animate: true
                 fill: 1
 
@@ -54,31 +55,33 @@ Item {
 
             // Bolt overlay when charging
             MaterialIcon {
-                anchors.centerIn: parent
                 visible: isCharging && isLaptopBattery
                 text: "bolt"
                 color: Colours.palette.primary
                 fill: 0.45
+                anchors.centerIn: batteryIcon
             }
 
             // Lock icon overlay when charge limit is reached
             MaterialIcon {
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
                 visible: limitReached
                 text: "lock_clock"
                 color: Colours.palette.tertiary
-                fill: 0.4
+                fill: 0.35
+                anchors.bottom: batteryIcon.bottom
+                anchors.right: batteryIcon.right
+                anchors.bottomMargin: 1
+                anchors.rightMargin: 1
             }
         }
 
-        // Percentage text
+        // Percentage text (no %, thicker font)
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Tokens.spacing.extraSmall
-            text: isLaptopBattery ? Math.round(UPower.displayDevice.percentage * 100) + "%" : ""
+            text: isLaptopBattery ? String(Math.round(UPower.displayDevice.percentage * 100)) : ""
             color: !UPower.onBattery || UPower.displayDevice.percentage > 0.2 ? root.colour : Colours.palette.m3error
-            font: Tokens.font.icon.small
+            font: Tokens.font.icon.medium
         }
     }
 }
