@@ -13,9 +13,7 @@ Singleton {
 
     readonly property list<int> allowedLimits: [80, 85, 90, 95, 100]
 
-    property int limit: 80 {
-        notify: limitChanged
-    }
+    property int limit: 80
     property bool ready: false
 
     readonly property bool batteryAvailable: UPower.displayDevice.isLaptopBattery
