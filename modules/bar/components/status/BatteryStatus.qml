@@ -31,6 +31,14 @@ Item {
         return UPower.displayDevice.percentage;
     }
 
+    Connections {
+        target: BatteryChargeLimit
+        function onLimitChanged(): void {
+            // Trigger re-evaluation of effectivePercentage
+            root.effectivePercentage
+        }
+    }
+
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
 
