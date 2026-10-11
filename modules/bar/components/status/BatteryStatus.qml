@@ -27,7 +27,7 @@ Item {
         spacing: 0
 
         // Battery icon with overlays
-        StackLayout {
+        Item {
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: batteryIcon.implicitWidth
             implicitHeight: batteryIcon.implicitHeight
@@ -35,6 +35,7 @@ Item {
             // Main battery icon
             MaterialIcon {
                 id: batteryIcon
+                anchors.fill: parent
 
                 animate: true
                 fill: 1
@@ -53,35 +54,35 @@ Item {
                 color: !UPower.onBattery || UPower.displayDevice.percentage > 0.2 ? root.colour : Colours.palette.m3error
             }
 
-            // Bolt overlay when charging
+            // Bolt overlay (charging) - directly anchored to parent Item
             MaterialIcon {
+                anchors.centerIn: parent
                 visible: isCharging && isLaptopBattery
                 text: "bolt"
                 color: Colours.palette.primary
-                fill: 0.45
-                anchors.centerIn: batteryIcon
+                fill: 0.5
+                z: 1
             }
 
-            // Lock icon overlay when charge limit is reached
+            // Lock icon overlay (limit reached) - directly anchored to parent Item
             MaterialIcon {
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
                 visible: limitReached
                 text: "lock_clock"
                 color: Colours.palette.tertiary
                 fill: 0.35
-                anchors.bottom: batteryIcon.bottom
-                anchors.right: batteryIcon.right
-                anchors.bottomMargin: 1
-                anchors.rightMargin: 1
+                z: 1
             }
         }
 
-        // Percentage text (no %, thicker font)
+        // Percentage text (no %, bold font)
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Tokens.spacing.extraSmall
             text: isLaptopBattery ? String(Math.round(UPower.displayDevice.percentage * 100)) : ""
             color: !UPower.onBattery || UPower.displayDevice.percentage > 0.2 ? root.colour : Colours.palette.m3error
-            font: Tokens.font.icon.medium
+            font: Tokens.font.icon.medium.weight(QFont::DemiBold).build()
         }
     }
 }
