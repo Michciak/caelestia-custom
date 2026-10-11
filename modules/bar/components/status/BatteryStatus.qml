@@ -18,7 +18,6 @@ Item {
     readonly property bool isCharging: [UPowerDeviceState.Charging, UPowerDeviceState.PendingCharge].includes(UPower.displayDevice.state)
     readonly property bool limitReached: BatteryChargeLimit.limitReached && BatteryChargeLimit.batteryAvailable && !UPower.onBattery
 
-    // Show charging limit as the icon level, not actual capacity
     readonly property real effectivePercentage: {
         if (!isLaptopBattery) return UPower.displayDevice.percentage;
         if (limitReached) return 1.0;
@@ -54,10 +53,9 @@ Item {
             color: !UPower.onBattery || effectivePercentage > 0.2 ? root.colour : Colours.palette.m3error
         }
 
-        // Percentage text with %
+        // Percentage text
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Tokens.spacing.extraSmall
             text: isLaptopBattery ? String(Math.round(UPower.displayDevice.percentage * 100)) + "%" : ""
             color: !UPower.onBattery || effectivePercentage > 0.2 ? root.colour : Colours.palette.m3error
             font: Tokens.font.icon.small
