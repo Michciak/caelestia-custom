@@ -9,8 +9,6 @@ import Quickshell.Services.UPower
 Singleton {
     id: root
 
-    signal limitChanged()
-
     readonly property list<int> allowedLimits: [80, 85, 90, 95, 100]
 
     property int limit: 80
