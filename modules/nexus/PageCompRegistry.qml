@@ -14,6 +14,7 @@ import qs.modules.nexus.pages.network
 import qs.modules.nexus.pages.panels
 import qs.modules.nexus.pages.services
 import qs.modules.nexus.pages.wallandstyle
+import qs.modules.nexus.pages.hyprmod
 import qs.modules.nexus.pages.panels.taskbar
 
 QtObject {
@@ -171,6 +172,16 @@ QtObject {
             StackPage {
                 Component {
                     LanguageAndRegion {}
+                }
+            }
+        },
+
+        // Tools
+        Component {
+            // HyprMod
+            StackPage {
+                Component {
+                    HyprModSettingsPage {}
                 }
             }
         },

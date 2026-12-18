@@ -118,7 +118,19 @@ StyledClippingRect {
         StyledText {
             Layout.alignment: Qt.AlignRight
 
+            text: contents.powerText
+            color: contents.subTextColour
+            font: Tokens.font.body.small
+            animate: true
+        }
+
+        StyledText {
+            Layout.alignment: Qt.AlignRight
+
             text: {
+                if (BatteryChargeLimit.limitReached)
+                    return qsTr("Plugged");
+
                 if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
                     return qsTr("Full");
 
@@ -146,11 +158,18 @@ StyledClippingRect {
         StyledText {
             Layout.alignment: Qt.AlignRight
 
-            text: contents.powerText
-            color: contents.subTextColour
+            text: BatteryChargeLimit.limitReached
+                ? qsTr("Limit reached")
+                : qsTr("Limit %1%").arg(BatteryChargeLimit.limit)
+
+            color: BatteryChargeLimit.limitReached
+                ? contents.accentColour
+                : contents.subTextColour
+
             font: Tokens.font.body.small
             animate: true
         }
+
 
         RowLayout {
             Layout.topMargin: -Tokens.padding.extraSmall

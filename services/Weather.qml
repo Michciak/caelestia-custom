@@ -211,28 +211,46 @@ Singleton {
         const lang = Qt.locale().name.split("_")[0] || "en";
         const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=${lang}&format=json`;
 
+        console.log(lc, `Geocoding city: ${cityName}`);
+
         Requests.get(url, text => {
-            const json = JSON.parse(text);
-            if (json.results && json.results.length > 0) {
-                const result = json.results[0];
-                loc = result.latitude + "," + result.longitude;
-                city = fixCityName(result.name);
-            } else {
+            try {
+                const json = JSON.parse(text);
+                if (json.results && json.results.length > 0) {
+                    const result = json.results[0];
+                    loc = result.latitude + "," + result.longitude;
+                    city = fixCityName(result.name);
+                    console.log(lc, `Geocoded to: ${city} (${loc})`);
+                } else {
+                    console.warn(lc, `Geocoding failed for: ${cityName}`);
+                    loc = "";
+                    reload();
+                }
+            } catch (error) {
+                console.warn(lc, `Unable to parse geocoding response: ${error}`);
                 loc = "";
-                reload();
             }
+        }, (error, metadata) => {
+            console.warn(lc, `Geocoding request failed: ${error}, status=${metadata?.statusCode}`);
+            loc = "";
         });
     }
 
     function fetchWeatherData(): void {
         const url = getWeatherUrl();
-        if (url === "")
+        if (url === "") {
+            console.warn(lc, "No valid loc set, cannot fetch weather");
             return;
+        }
+
+        console.log(lc, `Fetching weather for loc=${loc}`);
 
         Requests.get(url, text => {
             const json = JSON.parse(text);
-            if (!json.current || !json.daily)
+            if (!json.current || !json.daily) {
+                console.warn(lc, `Invalid weather response: missing current or daily data`);
                 return;
+            }
 
             cc = {
                 weatherCode: json.current.weather_code,
@@ -275,6 +293,10 @@ Singleton {
                 });
             }
             hourlyForecast = hourlyList;
+
+            console.log(lc, `Weather updated: ${Weather.temp}, ${Weather.description}`);
+        }, (error, metadata) => {
+            console.warn(lc, `Weather request failed: ${error}, status=${metadata?.statusCode}`);
         });
     }
 
@@ -327,7 +349,10 @@ Singleton {
         return conditions[code] || "Unknown";
     }
 
-    onLocChanged: fetchWeatherData()
+    onLocChanged: {
+        if (loc && loc.indexOf(",") !== -1)
+            fetchWeatherData();
+    }
     onCitiesLoadedChanged: {
         if (!citiesLoaded || !pendingCoords)
             return;

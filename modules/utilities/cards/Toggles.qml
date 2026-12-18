@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
+import Quickshell.Services.UPower
 import Caelestia.Components
 import Caelestia.Config
 import qs.components
@@ -64,6 +65,89 @@ StyledRect {
             visible: root.needExtraRow
             model: root.needExtraRow ? root.quickToggles.slice(root.splitIndex) : []
         }
+
+        Loader {
+            Layout.fillWidth: true
+            active: UPower.displayDevice.isLaptopBattery
+
+            sourceComponent: ColumnLayout {
+                spacing: Tokens.spacing.small
+
+                StyledRect {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: Colours.palette.m3outlineVariant
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.small
+
+                    MaterialIcon {
+                        text: "battery_charging_full"
+                        color: Colours.palette.m3primary
+                        fontStyle: Tokens.font.icon.medium
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: qsTr("Charge limit")
+                        color: Colours.palette.m3onSurfaceVariant
+                        font: Tokens.font.body.small
+                    }
+
+                    StyledText {
+                        text: `${BatteryChargeLimit.limit}%`
+                        color: Colours.palette.m3primary
+                        font: Tokens.font.body.small
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spacing.extraSmall
+
+                    Repeater {
+                        model: BatteryChargeLimit.allowedLimits
+
+                        delegate: StyledRect {
+                            required property int modelData
+
+                            Layout.fillWidth: true
+                            implicitHeight: Tokens.sizes.bar.innerWidth * 0.8
+
+                            radius: Tokens.rounding.full
+
+                            color: BatteryChargeLimit.limit === modelData
+                                ? Colours.palette.m3primary
+                                : Colours.layer(
+                                    Colours.palette.m3surfaceContainerHighest,
+                                    2
+                                )
+
+                            StateLayer {
+                                radius: parent.radius
+                                color: BatteryChargeLimit.limit === modelData
+                                    ? Colours.palette.m3onPrimary
+                                    : Colours.palette.m3onSurface
+
+                                onClicked: BatteryChargeLimit.setLimit(modelData)
+                            }
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                text: `${modelData}%`
+                                color: BatteryChargeLimit.limit === modelData
+                                    ? Colours.palette.m3onPrimary
+                                    : Colours.palette.m3onSurfaceVariant
+                                font: Tokens.font.body.small
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
     }
 
     component QuickToggleRow: ButtonRow {
@@ -136,6 +220,15 @@ StyledRect {
                         icon: "notifications_off"
                         checked: Notifs.dnd
                         onClicked: Notifs.dnd = !Notifs.dnd
+                    }
+                }
+                DelegateChoice {
+                    roleValue: "nightLight"
+                    delegate: Toggle {
+                        icon: NightLight.active ? "nightlight" : "light_mode"
+                        checked: NightLight.active
+                        enabled: !NightLight.busy
+                        onClicked: NightLight.toggle()
                     }
                 }
                 DelegateChoice {

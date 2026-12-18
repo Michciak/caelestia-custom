@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
+import Quickshell.Io
 import Quickshell.Services.UPower
 import Caelestia.Config
 import qs.components
@@ -12,68 +14,216 @@ Column {
     spacing: Tokens.spacing.medium
     width: Tokens.sizes.bar.batteryWidth
 
-    readonly property bool hasBattery: UPower.displayDevice.isLaptopBattery
-    readonly property bool charging: hasBattery && [
-        UPowerDeviceState.Charging,
-        UPowerDeviceState.FullyCharged,
-        UPowerDeviceState.PendingCharge
-    ].includes(UPower.displayDevice.state)
+    property string amdgpuPowerPath: ""
 
-    function powerText(): string {
-        if (!hasBattery)
-            return qsTr("Power: unavailable");
+    function formatSeconds(seconds: real): string {
+        const total = Math.max(0, Math.round(seconds));
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
 
-        if (UPower.displayDevice.state === UPowerDeviceState.FullyCharged)
-            return qsTr("Fully charged");
+        if (hours > 0)
+            return `${hours}h ${minutes}m`;
 
-        const rate = UPower.displayDevice.changeRate;
-        if (Math.abs(rate) < 0.05)
-            return qsTr(charging ? "Charging: --" : "Drawing: --");
-
-        return qsTr(charging ? "Charging: %1 W" : "Drawing: %1 W")
-            .arg(Math.abs(rate).toFixed(1));
+        return `${minutes}m`;
     }
 
-    StyledText {
-        text: root.hasBattery
-            ? qsTr("Remaining: %1%").arg(Math.round(UPower.displayDevice.percentage * 100))
-            : qsTr("No battery detected")
+    function chargeTimeToLimit(): real {
+        const device = UPower.displayDevice;
+
+        if (!device.isLaptopBattery || UPower.onBattery)
+            return 0;
+
+        if (BatteryChargeLimit.limitReached)
+            return 0;
+
+        const rate = device.changeRate;
+
+        if (rate <= 0 || device.energyCapacity <= 0)
+            return 0;
+
+        const targetEnergy =
+            device.energyCapacity * BatteryChargeLimit.limit / 100;
+
+        if (targetEnergy <= device.energy)
+            return 0;
+
+        return (targetEnergy - device.energy) / rate * 3600;
     }
 
-    StyledText {
-        text: root.powerText()
+    Process {
+        id: findAmdgpuPower
+
+        command: [
+            "sh",
+            "-c",
+            "for h in /sys/class/hwmon/hwmon*; do " +
+            "if [ \"$(cat \"$h/name\" 2>/dev/null)\" = \"amdgpu\" ] && " +
+            "[ -f \"$h/power1_input\" ]; then " +
+            "printf '%s\\n' \"$h/power1_input\"; exit 0; fi; " +
+            "done"
+        ]
+
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.amdgpuPowerPath = this.text.trim();
+                amdgpuPower.reload();
+            }
+        }
     }
 
-    StyledText {
-        function formatSeconds(s: int, fallback: string): string {
-            const day = Math.floor(s / 86400);
-            const hr = Math.floor(s / 3600) % 24;
-            const min = Math.floor(s / 60) % 60;
+    FileView {
+        id: amdgpuPower
 
-            let comps = [];
-            if (day > 0)
-                comps.push(`${day} days`);
-            if (hr > 0)
-                comps.push(`${hr} hours`);
-            if (min > 0)
-                comps.push(`${min} mins`);
+        path: root.amdgpuPowerPath
+        watchChanges: true
+        printErrors: false
+    }
 
-            return comps.join(", ") || fallback;
+    readonly property real amdgpuPowerWatts: {
+        const value = Number(amdgpuPower.text().trim());
+
+        if (!Number.isFinite(value) || value < 0)
+            return 0;
+
+        return value / 1000000;
+    }
+
+    RowLayout {
+        width: parent.width
+        spacing: Tokens.spacing.small
+
+        StyledText {
+            Layout.fillWidth: true
+
+            text: {
+                if (!UPower.displayDevice.isLaptopBattery)
+                    return qsTr("Power profile: %1")
+                        .arg(PowerProfile.toString(PowerProfiles.profile));
+
+                if (BatteryChargeLimit.limitReached)
+                    return qsTr("Limit reached");
+
+                return UPower.onBattery
+                    ? qsTr("Battery")
+                    : qsTr("Charging");
+            }
+
+            color: BatteryChargeLimit.limitReached
+                ? Colours.palette.m3primary
+                : Colours.palette.m3onSurface
+
+            elide: Text.ElideRight
         }
 
-        text: root.hasBattery
-            ? qsTr("Time %1: %2")
-                .arg(
-                    UPower.onBattery ? "remaining" : "until charged"
-                )
-                .arg(
-                    UPower.onBattery
-                        ? formatSeconds(UPower.displayDevice.timeToEmpty, "Calculating...")
-                        : formatSeconds(UPower.displayDevice.timeToFull, "Fully charged!")
-                )
-            : qsTr("Power profile: %1").arg(
-                PowerProfile.toString(PowerProfiles.profile)
-            )
+        RowLayout {
+            Layout.alignment: Qt.AlignRight
+            spacing: Tokens.spacing.extraSmall
+
+            StyledText {
+                text: UPower.displayDevice.isLaptopBattery
+                    ? `${Math.round(UPower.displayDevice.percentage * 100)}%`
+                    : ""
+
+                color: Colours.palette.m3onSurface
+            }
+
+            StyledText {
+                visible: UPower.displayDevice.isLaptopBattery
+                text: `(${BatteryChargeLimit.limit}%)`
+                color: Colours.palette.m3primary
+            }
+        }
+    }
+
+    RowLayout {
+        width: parent.width
+        spacing: Tokens.spacing.small
+
+        StyledText {
+            text: qsTr("Power")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+        }
+
+        Item {
+            Layout.fillWidth: true
+        }
+
+        StyledText {
+            Layout.alignment: Qt.AlignRight
+
+            text: {
+                if (!UPower.displayDevice.isLaptopBattery)
+                    return "";
+
+                if (BatteryChargeLimit.limitReached) {
+                    if (root.amdgpuPowerWatts > 0)
+                        return `⚡︎ ${root.amdgpuPowerWatts.toFixed(1)} W`;
+
+                    return "⚡︎ —";
+                }
+
+                return `⚡︎ ${Math.abs(
+                    UPower.displayDevice.changeRate
+                ).toFixed(1)} W`;
+            }
+
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+            animate: true
+        }
+    }
+
+    RowLayout {
+        width: parent.width
+        spacing: Tokens.spacing.small
+
+        StyledText {
+            Layout.fillWidth: true
+
+            text: BatteryChargeLimit.limitReached
+                ? qsTr("Status")
+                : qsTr("Time remaining")
+
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+        }
+
+        Item {
+            Layout.fillWidth: true
+        }
+
+        StyledText {
+            Layout.alignment: Qt.AlignRight
+
+            text: {
+                if (!UPower.displayDevice.isLaptopBattery)
+                    return "";
+
+                if (BatteryChargeLimit.limitReached)
+                    return qsTr("Plugged");
+
+                if (!UPower.onBattery) {
+                    const seconds = root.chargeTimeToLimit();
+
+                    return seconds > 0
+                        ? root.formatSeconds(seconds)
+                        : "...";
+                }
+
+                const seconds = UPower.displayDevice.timeToEmpty;
+
+                return seconds > 0
+                    ? root.formatSeconds(seconds)
+                    : "...";
+            }
+
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
+            animate: true
+        }
     }
 
     Loader {
@@ -81,7 +231,6 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
 
         active: PowerProfiles.degradationReason !== PerformanceDegradationReason.None
-
         height: active ? ((item as Item)?.implicitHeight ?? 0) : 0
 
         sourceComponent: StyledRect {
@@ -101,24 +250,21 @@ Column {
                     spacing: Tokens.spacing.small
 
                     MaterialIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: -font.pointSize / 10
-
                         text: "warning"
                         color: Colours.palette.m3onError
                     }
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
+
                         text: qsTr("Performance Degraded")
                         color: Colours.palette.m3onError
-                        font: Tokens.font.mono.builders.medium.weight(Font.Medium).build()
+                        font: Tokens.font.mono.builders.medium
+                            .weight(Font.Medium)
+                            .build()
                     }
 
                     MaterialIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: -font.pointSize / 10
-
                         text: "warning"
                         color: Colours.palette.m3onError
                     }
@@ -127,11 +273,13 @@ Column {
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
 
-                    text: qsTr("Reason: %1").arg(
-                        PerformanceDegradationReason.toString(
-                            PowerProfiles.degradationReason
+                    text: qsTr("Reason: %1")
+                        .arg(
+                            PerformanceDegradationReason.toString(
+                                PowerProfiles.degradationReason
+                            )
                         )
-                    )
+
                     color: Colours.palette.m3onError
                 }
             }
@@ -141,16 +289,12 @@ Column {
     StyledRect {
         id: profiles
 
-        property string current: {
-            const p = PowerProfiles.profile;
-
-            if (p === PowerProfile.PowerSaver)
-                return saver.icon;
-            if (p === PowerProfile.Performance)
-                return perf.icon;
-
-            return balance.icon;
-        }
+        property string current:
+            PowerProfiles.profile === PowerProfile.PowerSaver
+                ? saver.icon
+                : PowerProfiles.profile === PowerProfile.Performance
+                    ? perf.icon
+                    : balance.icon
 
         anchors.horizontalCenter: parent.horizontalCenter
 
@@ -258,6 +402,7 @@ Column {
 
         StateLayer {
             radius: Tokens.rounding.full
+
             color: profiles.current === parent.icon
                 ? Colours.palette.m3onPrimary
                 : Colours.palette.m3onSurface
@@ -272,6 +417,7 @@ Column {
 
             text: parent.icon
             fontStyle: Tokens.font.icon.large
+
             color: profiles.current === text
                 ? Colours.palette.m3onPrimary
                 : Colours.palette.m3onSurfaceVariant
@@ -286,4 +432,3 @@ Column {
         }
     }
 }
-

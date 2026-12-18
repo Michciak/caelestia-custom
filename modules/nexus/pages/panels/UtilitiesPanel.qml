@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick.Layouts
 import Caelestia.Config
 import qs.modules.nexus.common
+import qs.services
 
 PageBase {
     id: root
@@ -134,12 +135,73 @@ PageBase {
         }
 
         ToggleRow {
+            text: qsTr("Night Light")
+            subtext: qsTr("Toggle blue light filter (hyprsunset)")
+            disabled: !Config.utilities.cards.quickToggles
+            checked: root.isToggleOn("nightLight")
+            onToggled: root.setToggleOn("nightLight", checked)
+        }
+
+        ToggleRow {
             last: true
             text: qsTr("VPN")
             subtext: qsTr("Connect or disconnect the VPN")
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("vpn")
             onToggled: root.setToggleOn("vpn", checked)
+        }
+
+        SectionHeader {
+            text: qsTr("Night Light")
+        }
+
+        ToggleRow {
+            first: true
+            text: qsTr("Automatic schedule")
+            subtext: qsTr("Use local time; the quick toggle overrides until the next transition")
+            checked: NightLight.scheduleEnabled
+            onToggled: NightLight.setScheduleEnabled(checked)
+        }
+
+        TextFieldRow {
+            label: qsTr("Start time")
+            subtext: qsTr("24-hour HH:MM; must differ from end time")
+            errorText: qsTr("Enter a valid time different from the end time")
+            value: NightLight.startTime
+            placeholderText: "21:00"
+            maximumLength: 5
+            smallField: true
+            validate: value => /^([01]\d|2[0-3]):[0-5]\d$/.test(value) && value !== NightLight.endTime
+            onEditingFinished: value => {
+                if (field.valid)
+                    NightLight.setTime(true, value);
+            }
+        }
+
+        TextFieldRow {
+            label: qsTr("End time")
+            subtext: qsTr("24-hour HH:MM; overnight schedules are supported")
+            errorText: qsTr("Enter a valid time different from the start time")
+            value: NightLight.endTime
+            placeholderText: "07:00"
+            maximumLength: 5
+            smallField: true
+            validate: value => /^([01]\d|2[0-3]):[0-5]\d$/.test(value) && value !== NightLight.startTime
+            onEditingFinished: value => {
+                if (field.valid)
+                    NightLight.setTime(false, value);
+            }
+        }
+
+        StepperRow {
+            last: true
+            label: qsTr("Colour temperature (K)")
+            subtext: qsTr("Lower values are warmer; normal colour is 6500 K")
+            value: NightLight.nightTemperature
+            from: 2000
+            to: 6000
+            stepSize: 100
+            onMoved: value => NightLight.setNightTemperature(value)
         }
     }
 }

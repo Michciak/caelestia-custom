@@ -82,6 +82,14 @@ QtObject {
             category: "shell"
         },
 
+        // Tools
+        {
+            label: qsTr("HyprMod"),
+            icon: "monitor_heart",
+            description: qsTr("Monitor layout, keybinds, animations"),
+            category: "tools"
+        },
+
         // About
         {
             label: qsTr("About"),
