@@ -5,11 +5,36 @@ import QtQuick.Layouts
 import Quickshell.Io
 import Quickshell.Services.UPower
 import Caelestia.Config
+import Caelestia.I18n
 import qs.components
 import qs.services
 
 Column {
     id: root
+
+    function powerProfileToString(p: int): string {
+        switch (p) {
+        case PowerProfile.Balanced:
+            return Tr.trCtx("Balanced", "power profile");
+        case PowerProfile.Performance:
+            return Tr.trCtx("Performance", "power profile");
+        case PowerProfile.PowerSaver:
+            return Tr.trCtx("Power saver", "power profile");
+        default:
+            return Tr.trCtx("Unknown", "power profile");
+        }
+    }
+
+    function perfDegradationToString(p: int): string {
+        switch (p) {
+        case PerformanceDegradationReason.HighTemperature:
+            return Tr.tr("The device is too hot");
+        case PerformanceDegradationReason.LapDetected:
+            return Tr.tr("The device is on a lap");
+        default:
+            return Tr.tr("Unknown reason");
+        }
+    }
 
     spacing: Tokens.spacing.medium
     width: Tokens.sizes.bar.batteryWidth
@@ -100,7 +125,7 @@ Column {
             text: {
                 if (!UPower.displayDevice.isLaptopBattery)
                     return qsTr("Power profile: %1")
-                        .arg(PowerProfile.toString(PowerProfiles.profile));
+                        .arg(root.powerProfileToString(PowerProfiles.profile));
 
                 if (BatteryChargeLimit.limitReached)
                     return qsTr("Limit reached");
@@ -256,12 +281,10 @@ Column {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-
-                        text: qsTr("Performance Degraded")
+                        // TRANSLATORS: charger or thermal warning: the battery cannot draw full power
+                        text: Tr.tr("Performance degraded")
                         color: Colours.palette.m3onError
-                        font: Tokens.font.mono.builders.medium
-                            .weight(Font.Medium)
-                            .build()
+                        font: Tokens.font.title.small
                     }
 
                     MaterialIcon {
@@ -273,13 +296,7 @@ Column {
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
 
-                    text: qsTr("Reason: %1")
-                        .arg(
-                            PerformanceDegradationReason.toString(
-                                PowerProfiles.degradationReason
-                            )
-                        )
-
+                    text: root.perfDegradationToString(PowerProfiles.degradationReason)
                     color: Colours.palette.m3onError
                 }
             }
