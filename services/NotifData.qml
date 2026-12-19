@@ -84,6 +84,13 @@ QtObject {
 
             Image {
                 function tryCache(): void {
+                    // Source is gone (e.g. a deleted temp file): drop it so the app icon is shown instead
+                    if (status === Image.Error) {
+                        notif.image = "";
+                        notif.dummyImageLoader.active = false;
+                        return;
+                    }
+
                     if (status !== Image.Ready || width != TokenConfig.sizes.notifs.image || height != TokenConfig.sizes.notifs.image)
                         return;
 
@@ -135,7 +142,7 @@ QtObject {
         }
 
         function onAppIconChanged(): void {
-            notif.appIcon = notif.notification.appIcon;
+            notif.appIcon = Icons.getNotifAppIcon(notif.notification.appIcon, notif.notification.appName, notif.notification.desktopEntry);
         }
 
         function onAppNameChanged(): void {
@@ -143,7 +150,7 @@ QtObject {
         }
 
         function onImageChanged(): void {
-            notif.image = notif.notification.image;
+            notif.image = notif.normaliseImage(notif.notification.image);
             notif.maybeTriggerDummyImageLoader();
         }
 
@@ -198,6 +205,14 @@ QtObject {
         }
     }
 
+    // Quickshell wraps image-path hints as image://icon/<path>. When that is an absolute file path
+    // (e.g. Chromium's temp files), unwrap it so it gets copied into the image cache below.
+    function normaliseImage(img: string): string {
+        if (img.startsWith("image://icon//"))
+            return img.slice("image://icon/".length);
+        return img;
+    }
+
     function maybeTriggerDummyImageLoader(): void {
         if (image && !image.startsWith("image://icon/") && !image.startsWith(Paths.notifimagecache))
             dummyImageLoader.active = true;
@@ -223,15 +238,20 @@ QtObject {
     }
 
     Component.onCompleted: {
-        if (!notification)
+        if (!notification) {
+            // Restored from history: may hold a stale temp-file icon from before
+            appIcon = Icons.getNotifAppIcon(appIcon, appName, "");
+            image = normaliseImage(image);
+            maybeTriggerDummyImageLoader();
             return;
+        }
 
         notificationId = notification.id;
         summary = notification.summary;
         body = notification.body;
-        appIcon = notification.appIcon;
+        appIcon = Icons.getNotifAppIcon(notification.appIcon, notification.appName, notification.desktopEntry);
         appName = notification.appName;
-        image = notification.image;
+        image = normaliseImage(notification.image);
         maybeTriggerDummyImageLoader();
         expireTimeout = notification.expireTimeout;
         hints = notification.hints;
