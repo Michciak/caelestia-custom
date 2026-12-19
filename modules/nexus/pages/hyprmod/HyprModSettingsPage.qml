@@ -69,7 +69,7 @@ PageBase {
                     color: root.hyprModInstalled
                         ? Colours.palette.m3primary
                         : Colours.palette.m3outlineVariant
-                    fontStyle: Tokens.font.icon.xxxxLarge.weight(Font.Medium).build()
+                    fontStyle: Tokens.font.icon.builders.extraLarge.weight(Font.Medium).build()
                 }
 
                 // Title + Status
@@ -126,7 +126,7 @@ PageBase {
                             MaterialIcon {
                                 text: "open_in_new"
                                 color: Colours.palette.m3onSecondaryContainer
-                                fontStyle: Tokens.font.icon.medium.weight(Font.Medium).build()
+                                fontStyle: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
                             }
 
                             StyledText {
