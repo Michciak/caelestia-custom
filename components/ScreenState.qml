@@ -15,4 +15,6 @@ PersistentProperties {
     // Dashboard state
     property int dashboardTab
     property date dashboardDate: new Date()
+    // Set to a tab key (e.g. "calendar") to open that tab; the dashboard clears it
+    property string dashboardTabRequest
 }

@@ -25,6 +25,7 @@ ShellRoot {
         Players;
         Brightness;
         NightLight;
+        Calendar; // reminders run even when the calendar is never opened
         Weather.reload();
 
         if (GlobalConfig.utilities.vpn.enabled)

@@ -18,28 +18,39 @@ Item {
     readonly property var dashboardTabs: {
         const allTabs = [
             {
+                key: "dash",
                 component: dashComponent,
                 iconName: "dashboard",
                 text: Tr.tr("Dashboard"),
                 enabled: Config.dashboard.showDashboard
             },
             {
+                key: "media",
                 component: mediaComponent,
                 iconName: "queue_music",
                 text: Tr.tr("Media"),
                 enabled: Config.dashboard.showMedia
             },
             {
+                key: "performance",
                 component: performanceComponent,
                 iconName: "speed",
                 text: Tr.tr("Performance"),
                 enabled: Config.dashboard.showPerformance
             },
             {
+                key: "weather",
                 component: weatherComponent,
                 iconName: "cloud",
                 text: Tr.tr("Weather"),
                 enabled: Config.dashboard.showWeather
+            },
+            {
+                key: "calendar",
+                component: calendarComponent,
+                iconName: "calendar_month",
+                text: Tr.tr("Calendar"),
+                enabled: true
             }
         ];
         return allTabs.filter(tab => tab.enabled);
@@ -48,8 +59,28 @@ Item {
     readonly property real nonAnimWidth: dashboardTabs.length > 0 ? view.implicitWidth + viewWrapper.anchors.margins * 2 : 0
     readonly property real nonAnimHeight: dashboardTabs.length > 0 ? tabs.implicitHeight + tabs.anchors.topMargin + view.implicitHeight + viewWrapper.anchors.margins * 2 : 0
 
+    function applyTabRequest(): void {
+        const key = screenState.dashboardTabRequest;
+        if (!key)
+            return;
+        const index = dashboardTabs.findIndex(t => t.key === key);
+        if (index >= 0)
+            screenState.dashboardTab = index;
+        screenState.dashboardTabRequest = "";
+    }
+
     implicitWidth: nonAnimWidth
     implicitHeight: nonAnimHeight
+
+    Component.onCompleted: applyTabRequest()
+
+    Connections {
+        function onDashboardTabRequestChanged(): void {
+            root.applyTabRequest();
+        }
+
+        target: root.screenState
+    }
 
     Tabs {
         id: tabs
@@ -184,6 +215,12 @@ Item {
                 id: weatherComponent
 
                 WeatherTab {}
+            }
+
+            Component {
+                id: calendarComponent
+
+                CalendarTab {}
             }
 
             Behavior on contentX {
