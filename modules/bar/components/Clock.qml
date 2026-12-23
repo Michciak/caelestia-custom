@@ -30,7 +30,7 @@ StyledRect {
     StateLayer {
         radius: root.radius
         color: root.colour
-        onClicked: Calendar.openDashboard()
+        onClicked: Calendar.openDashboard("calendar")
     }
 
     ColumnLayout {

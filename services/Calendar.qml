@@ -63,12 +63,13 @@ Singleton {
         return out;
     }
 
-    // Open the top dashboard on the Calendar tab (from the clock or its popout)
-    function openDashboard(): void {
+    // Open the top dashboard on a tab (Calendar by default) from the bar; it closes
+    // a few seconds after the cursor moves elsewhere (see drawers/Interactions.qml)
+    function openDashboard(tab: string): void {
         const state = ShellState.forActive();
         if (!state)
             return;
-        state.dashboardTabRequest = "calendar";
+        state.dashboardTabRequest = tab || "calendar";
         state.dashboardAutoClose = true;
         state.dashboard = true;
     }
@@ -146,7 +147,7 @@ Singleton {
     // qs -c caelestia ipc call calendar open|sync|events
     IpcHandler {
         function open(): void {
-            root.openDashboard();
+            root.openDashboard("calendar");
         }
 
         function sync(): void {

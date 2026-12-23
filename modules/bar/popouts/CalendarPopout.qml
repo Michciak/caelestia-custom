@@ -28,7 +28,7 @@ Item {
         color: Colours.palette.m3onSurface
         onClicked: {
             root.popouts.hasCurrent = false;
-            Calendar.openDashboard();
+            Calendar.openDashboard("calendar");
         }
     }
 }

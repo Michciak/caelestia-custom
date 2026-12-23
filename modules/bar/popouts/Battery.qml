@@ -7,10 +7,13 @@ import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
+import qs.components.controls
 import qs.services
 
 Column {
     id: root
+
+    required property PopoutState popouts
 
     function powerProfileToString(p: int): string {
         switch (p) {
@@ -397,6 +400,20 @@ Column {
 
             profile: PowerProfile.Performance
             icon: "rocket_launch"
+        }
+    }
+
+    IconTextButton {
+        width: parent.width
+        inactiveColour: Colours.palette.m3primaryContainer
+        inactiveOnColour: Colours.palette.m3onPrimaryContainer
+        verticalPadding: Tokens.padding.extraSmall
+        text: Tr.tr("Open performance")
+        icon: "speed"
+
+        onClicked: {
+            root.popouts.hasCurrent = false;
+            Calendar.openDashboard("performance");
         }
     }
 
