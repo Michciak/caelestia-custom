@@ -26,13 +26,6 @@ StyledRect {
     color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Config.bar.clock.background ? Colours.tPalette.m3surfaceContainer.a : 0)
     radius: Tokens.rounding.full
 
-    // Click opens the dashboard on the Calendar tab
-    StateLayer {
-        radius: root.radius
-        color: root.colour
-        onClicked: Calendar.openDashboard("calendar")
-    }
-
     ColumnLayout {
         id: layout
 
