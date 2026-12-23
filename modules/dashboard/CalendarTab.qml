@@ -13,7 +13,9 @@ import qs.modules.calendar
 Item {
     id: root
 
-    property date selected: new Date()
+    required property ScreenState screenState
+
+    readonly property date selected: screenState.calendarSelected
     readonly property var dayEvents: Calendar.eventsOn(selected)
     readonly property var locale: Qt.locale("en_GB")
 
@@ -28,19 +30,35 @@ Item {
 
         StyledRect {
             Layout.alignment: Qt.AlignTop
-            implicitWidth: month.implicitWidth + Tokens.padding.large * 2
-            implicitHeight: month.implicitHeight + Tokens.padding.large * 2
+            implicitWidth: monthView.implicitWidth + Tokens.padding.large * 2
+            implicitHeight: monthView.implicitHeight + Tokens.padding.large * 2
             radius: Tokens.rounding.large
             color: Colours.tPalette.m3surfaceContainer
 
             MonthView {
-                id: month
+                id: monthView
 
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.large
                 large: true
-                selected: root.selected
-                onDayClicked: day => root.selected = day
+                onDayClicked: day => root.screenState.calendarSelected = day
+
+                // MonthView changes its own month/selection, so push updates instead of binding
+                function show(day: date): void {
+                    selected = day;
+                    month = new Date(day.getFullYear(), day.getMonth(), 1);
+                    mode = "days";
+                }
+
+                Component.onCompleted: show(root.selected)
+
+                Connections {
+                    function onCalendarSelectedChanged(): void {
+                        monthView.show(root.screenState.calendarSelected);
+                    }
+
+                    target: root.screenState
+                }
             }
         }
 

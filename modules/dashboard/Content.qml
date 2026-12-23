@@ -15,6 +15,10 @@ Item {
     required property ScreenState screenState
     required property FileDialog facePicker
 
+    // Swipe distances (px) to change tab: while moving, and when a swipe ends early
+    readonly property real swipeThreshold: 30
+    readonly property real swipeSettleThreshold: 10
+
     readonly property var dashboardTabs: {
         const allTabs = [
             {
@@ -132,11 +136,11 @@ Item {
                 if (!moving || !currentItem)
                     return;
 
-                // Switch tabs after a short swipe (a twentieth of the tab width)
+                // Switch tabs after a fixed short swipe distance, whatever the tab's width
                 const x = contentX - currentItem.x;
-                if (x > currentItem.implicitWidth / 20)
+                if (x > root.swipeThreshold)
                     root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
-                else if (x < -currentItem.implicitWidth / 20)
+                else if (x < -root.swipeThreshold)
                     root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
             }
 
@@ -145,9 +149,9 @@ Item {
                     return;
 
                 const x = contentX - currentItem.x;
-                if (x > currentItem.implicitWidth / 50)
+                if (x > root.swipeSettleThreshold)
                     root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
-                else if (x < -currentItem.implicitWidth / 50)
+                else if (x < -root.swipeSettleThreshold)
                     root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
                 contentX = Qt.binding(() => currentItem?.x ?? 0);
             }
@@ -224,7 +228,9 @@ Item {
             Component {
                 id: calendarComponent
 
-                CalendarTab {}
+                CalendarTab {
+                    screenState: root.screenState
+                }
             }
 
             Behavior on contentX {

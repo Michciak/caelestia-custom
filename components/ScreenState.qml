@@ -17,4 +17,6 @@ PersistentProperties {
     property date dashboardDate: new Date()
     // Set to a tab key (e.g. "calendar") to open that tab; the dashboard clears it
     property string dashboardTabRequest
+    // Day selected in the Calendar tab
+    property date calendarSelected: new Date()
 }

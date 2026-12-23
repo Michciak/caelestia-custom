@@ -191,7 +191,13 @@ CustomMouseArea {
                 anchors.fill: parent
 
                 spacing: 3
-                locale: Tr.locale
+                locale: Qt.locale("en_GB") // English names, weeks start on Monday
+
+                // Clicking a day opens the Calendar tab on that day
+                onClicked: day => {
+                    root.screenState.calendarSelected = day;
+                    root.screenState.dashboardTabRequest = "calendar";
+                }
 
                 delegate: Item {
                     id: dayItem
