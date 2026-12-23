@@ -18,6 +18,8 @@ Item {
     // Swipe distances (px) to change tab: while moving, and when a swipe ends early
     readonly property real swipeThreshold: 15
     readonly property real swipeSettleThreshold: 5
+    // Sideways touchpad/wheel distance (px) needed to switch tab
+    readonly property real wheelSwipeThreshold: 6
 
     readonly property var dashboardTabs: {
         const allTabs = [
@@ -235,6 +237,47 @@ Item {
 
             Behavior on contentX {
                 Anim {}
+            }
+        }
+
+        // Sideways touchpad/wheel swipes switch tabs: one tab per swipe, after a few pixels.
+        // Sits above the tabs so cards that handle scrolling can't swallow the swipe;
+        // vertical scrolling is passed through to them.
+        MouseArea {
+            property real acc
+            property double lastEvent
+            property bool fired
+
+            anchors.fill: view
+            z: 1
+            acceptedButtons: Qt.NoButton
+
+            onWheel: event => {
+                const dx = event.pixelDelta.x !== 0 ? event.pixelDelta.x : event.angleDelta.x / 8;
+                const dy = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y / 8;
+                if (Math.abs(dx) <= Math.abs(dy)) {
+                    event.accepted = false;
+                    return;
+                }
+
+                // A pause between events starts a new swipe (momentum events keep the old one going)
+                const now = Date.now();
+                if (now - lastEvent > 250) {
+                    acc = 0;
+                    fired = false;
+                }
+                lastEvent = now;
+                if (fired)
+                    return;
+
+                acc += dx;
+                if (Math.abs(acc) >= root.wheelSwipeThreshold) {
+                    if (acc < 0)
+                        root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
+                    else
+                        root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
+                    fired = true;
+                }
             }
         }
     }
