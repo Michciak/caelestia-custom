@@ -132,25 +132,29 @@ Item {
                 if (!moving || !currentItem)
                     return;
 
+                // Switch tabs after a short swipe (an eighth of the tab width)
                 const x = contentX - currentItem.x;
-                if (x > currentItem.implicitWidth / 2)
+                if (x > currentItem.implicitWidth / 8)
                     root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
-                else if (x < -currentItem.implicitWidth / 2)
+                else if (x < -currentItem.implicitWidth / 8)
                     root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
             }
 
-            onDragEnded: {
+            function settle(): void {
                 if (!currentItem)
                     return;
 
                 const x = contentX - currentItem.x;
-                if (x > currentItem.implicitWidth / 10)
+                if (x > currentItem.implicitWidth / 20)
                     root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
-                else if (x < -currentItem.implicitWidth / 10)
+                else if (x < -currentItem.implicitWidth / 20)
                     root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
-                else
-                    contentX = Qt.binding(() => currentItem?.x ?? 0);
+                contentX = Qt.binding(() => currentItem?.x ?? 0);
             }
+
+            onDragEnded: settle()
+            // Touchpad swipes scroll rather than drag, so settle when they stop too
+            onMovementEnded: settle()
 
             RowLayout {
                 id: row

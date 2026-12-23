@@ -11,6 +11,7 @@ import qs.services
 
 // Month grid with: current week highlighted, today as a filled shape,
 // optional selected day, and coloured dots for days with calendar events.
+// When interactive, clicking the title switches to a month picker, then a year picker.
 ColumnLayout {
     id: root
 
@@ -20,6 +21,11 @@ ColumnLayout {
     property date selected: new Date()
     property bool large: false
     property bool interactive: true
+
+    // "days" | "months" | "years"
+    property string mode: "days"
+    // First year of the 12-year page in the year picker
+    property int yearPageStart: month.getFullYear() - 4
 
     readonly property var locale: Qt.locale("en_GB") // English names, weeks start on Monday
     readonly property real cellSize: large ? 44 : 30
@@ -35,11 +41,31 @@ ColumnLayout {
         month = new Date(month.getFullYear(), month.getMonth() + delta, 1);
     }
 
+    // One step back/forward in whatever view is shown
+    function step(delta: int): void {
+        if (mode === "days")
+            shiftMonth(delta);
+        else if (mode === "months")
+            shiftMonth(delta * 12);
+        else
+            yearPageStart += delta * 12;
+    }
+
     function goToday(): void {
         const now = new Date();
         month = new Date(now.getFullYear(), now.getMonth(), 1);
         selected = now;
+        mode = "days";
         dayClicked(now);
+    }
+
+    function zoomOut(): void {
+        if (mode === "days") {
+            mode = "months";
+        } else if (mode === "months") {
+            yearPageStart = month.getFullYear() - 4;
+            mode = "years";
+        }
     }
 
     spacing: Tokens.spacing.extraSmall
@@ -67,20 +93,52 @@ ColumnLayout {
             type: IconButton.Text
             font: Tokens.font.icon.builders.small.weight(Font.Bold).build()
             padding: Tokens.padding.small
-            onClicked: root.shiftMonth(-1)
+            onClicked: root.step(-1)
         }
 
-        StyledText {
+        // Title: click to zoom out (days -> months -> years)
+        Item {
             Layout.fillWidth: true
-            horizontalAlignment: root.interactive ? Text.AlignHCenter : Text.AlignLeft
-            leftPadding: root.interactive ? 0 : Tokens.padding.small
-            text: root.locale.standaloneMonthName(root.month.getMonth(), Locale.LongFormat) + " " + root.month.getFullYear()
-            color: Colours.palette.m3primary
-            font: (root.large ? Tokens.font.title.builders.medium : Tokens.font.title.builders.small).capitalisation(Font.Capitalize).build()
+            implicitHeight: title.implicitHeight + Tokens.padding.extraSmall * 2
+
+            StateLayer {
+                visible: root.interactive && root.mode !== "years"
+                radius: Tokens.rounding.full
+                color: Colours.palette.m3primary
+                onClicked: root.zoomOut()
+            }
+
+            RowLayout {
+                anchors.centerIn: root.interactive ? parent : undefined
+                anchors.left: root.interactive ? undefined : parent.left
+                anchors.leftMargin: root.interactive ? 0 : Tokens.padding.small
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Tokens.spacing.extraSmall
+
+                StyledText {
+                    id: title
+
+                    text: {
+                        if (root.mode === "months")
+                            return `${root.month.getFullYear()}`;
+                        if (root.mode === "years")
+                            return `${root.yearPageStart} – ${root.yearPageStart + 11}`;
+                        return root.locale.standaloneMonthName(root.month.getMonth(), Locale.LongFormat) + " " + root.month.getFullYear();
+                    }
+                    color: Colours.palette.m3primary
+                    font: (root.large ? Tokens.font.title.builders.medium : Tokens.font.title.builders.small).capitalisation(Font.Capitalize).build()
+                }
+
+                MaterialIcon {
+                    visible: root.interactive && root.mode !== "years"
+                    text: "arrow_drop_down"
+                    color: Colours.palette.m3primary
+                }
+            }
         }
 
         IconButton {
-            visible: root.interactive && (root.month.getMonth() !== root.today.getMonth() || root.month.getFullYear() !== root.today.getFullYear())
+            visible: root.interactive && (root.mode !== "days" || root.month.getMonth() !== root.today.getMonth() || root.month.getFullYear() !== root.today.getFullYear())
             isRound: true
             icon: "today"
             type: IconButton.Text
@@ -96,13 +154,14 @@ ColumnLayout {
             type: IconButton.Text
             font: Tokens.font.icon.builders.small.weight(Font.Bold).build()
             padding: Tokens.padding.small
-            onClicked: root.shiftMonth(1)
+            onClicked: root.step(1)
         }
     }
 
     DayOfWeekRow {
         Layout.fillWidth: true
         locale: root.locale
+        opacity: root.mode === "days" ? 1 : 0
 
         delegate: StyledText {
             required property var model
@@ -112,122 +171,244 @@ ColumnLayout {
             font: Tokens.font.body.builders.small.weight(Font.Medium).build()
             color: (model.day === 0 || model.day === 6) ? Colours.palette.m3tertiary : Colours.palette.m3onSurfaceVariant
         }
+
+        Behavior on opacity {
+            Anim {}
+        }
     }
 
     Item {
+        id: body
+
         Layout.fillWidth: true
         implicitWidth: root.cellSize * 7 + grid.spacing * 6
         implicitHeight: grid.implicitHeight
 
-        // Highlight for the week containing the selected day (today by default)
-        StyledRect {
-            readonly property Item anchorItem: grid.contentItem.children.find(c => c.model && root.sameDay(c.model.date, root.selected)) ?? null
-
-            visible: anchorItem !== null
-            x: 0
-            y: anchorItem ? anchorItem.y : 0
-            width: parent.width
-            height: anchorItem ? anchorItem.height : 0
-            radius: Tokens.rounding.full
-            color: Qt.alpha(Colours.palette.m3secondaryContainer, 0.55)
-
-            Behavior on y {
-                Anim {}
-            }
-        }
-
+        // Vertical scroll only (horizontal is left to the dashboard's tab swipe),
+        // accumulated so a touchpad needs a deliberate movement per step.
         MouseArea {
+            property real acc
+            property double lastStep
+
             anchors.fill: parent
             acceptedButtons: Qt.NoButton
             enabled: root.interactive
-            onWheel: event => root.shiftMonth(event.angleDelta.y > 0 ? -1 : 1)
+            onWheel: event => {
+                const dy = event.angleDelta.y;
+                if (Math.abs(event.angleDelta.x) >= Math.abs(dy)) {
+                    event.accepted = false;
+                    return;
+                }
+                const now = Date.now();
+                if (now - lastStep < 250) // let one gesture settle before the next step
+                    return;
+                acc += dy;
+                if (Math.abs(acc) >= 240) {
+                    root.step(acc > 0 ? -1 : 1);
+                    acc = 0;
+                    lastStep = now;
+                }
+            }
+            onExited: acc = 0
         }
 
-        MonthGrid {
-            id: grid
-
+        // ---------- Days ----------
+        Item {
             anchors.fill: parent
-            month: root.month.getMonth()
-            year: root.month.getFullYear()
-            locale: root.locale
-            spacing: root.large ? 4 : 2
+            visible: opacity > 0
+            opacity: root.mode === "days" ? 1 : 0
+            scale: root.mode === "days" ? 1 : 0.92
 
-            delegate: Item {
-                id: day
+            Behavior on opacity {
+                Anim {}
+            }
+            Behavior on scale {
+                Anim {}
+            }
 
-                required property var model
+            // Highlight for the week containing the selected day (today by default)
+            StyledRect {
+                readonly property Item anchorItem: grid.contentItem.children.find(c => c.model && root.sameDay(c.model.date, root.selected)) ?? null
 
-                readonly property bool isToday: root.sameDay(model.date, root.today)
-                readonly property bool isSelected: root.interactive && root.sameDay(model.date, root.selected) && !isToday
-                readonly property bool inMonth: model.month === grid.month
-                readonly property var dots: Calendar.coloursOn(model.date, 3)
+                visible: anchorItem !== null
+                x: 0
+                y: anchorItem ? anchorItem.y : 0
+                width: parent.width
+                height: anchorItem ? anchorItem.height : 0
+                radius: Tokens.rounding.full
+                color: Qt.alpha(Colours.palette.m3secondaryContainer, 0.55)
 
-                implicitWidth: root.cellSize
-                implicitHeight: root.cellSize
-
-                MaterialShape {
-                    anchors.centerIn: parent
-                    visible: day.isToday
-                    implicitSize: root.cellSize
-                    shape: MaterialShape.Sunny
-                    color: Colours.palette.m3primary
+                Behavior on y {
+                    Anim {}
                 }
+            }
 
-                StyledRect {
-                    anchors.centerIn: parent
-                    visible: day.isSelected
-                    implicitWidth: root.cellSize - 2
-                    implicitHeight: root.cellSize - 2
-                    radius: Tokens.rounding.full
-                    color: Colours.palette.m3secondaryContainer
+            MonthGrid {
+                id: grid
+
+                anchors.fill: parent
+                month: root.month.getMonth()
+                year: root.month.getFullYear()
+                locale: root.locale
+                spacing: root.large ? 4 : 2
+
+                delegate: Item {
+                    id: day
+
+                    required property var model
+
+                    readonly property bool isToday: root.sameDay(model.date, root.today)
+                    readonly property bool isSelected: root.interactive && root.sameDay(model.date, root.selected) && !isToday
+                    readonly property bool inMonth: model.month === grid.month
+                    readonly property var dots: Calendar.coloursOn(model.date, 3)
+
+                    implicitWidth: root.cellSize
+                    implicitHeight: root.cellSize
+
+                    MaterialShape {
+                        anchors.centerIn: parent
+                        visible: day.isToday
+                        implicitSize: root.cellSize
+                        shape: MaterialShape.Sunny
+                        color: Colours.palette.m3primary
+                    }
+
+                    StyledRect {
+                        anchors.centerIn: parent
+                        visible: day.isSelected
+                        implicitWidth: root.cellSize - 2
+                        implicitHeight: root.cellSize - 2
+                        radius: Tokens.rounding.full
+                        color: Colours.palette.m3secondaryContainer
+                    }
+
+                    StateLayer {
+                        visible: root.interactive
+                        radius: Tokens.rounding.full
+                        color: Colours.palette.m3onSurface
+                        onClicked: {
+                            root.selected = day.model.date;
+                            if (!day.inMonth)
+                                root.month = new Date(day.model.date.getFullYear(), day.model.date.getMonth(), 1);
+                            root.dayClicked(day.model.date);
+                        }
+                    }
+
+                    StyledText {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: day.dots.length > 0 ? -2 : 0
+                        text: day.model.day
+                        font: (root.large ? Tokens.font.body.builders.medium : Tokens.font.body.builders.small).weight(day.isToday ? Font.Bold : Font.Normal).build()
+                        opacity: day.inMonth || day.isToday ? 1 : 0.4
+                        color: {
+                            if (day.isToday)
+                                return Colours.palette.m3onPrimary;
+                            if (day.isSelected)
+                                return Colours.palette.m3onSecondaryContainer;
+                            const dow = day.model.date.getDay();
+                            return (dow === 0 || dow === 6) ? Colours.palette.m3tertiary : Colours.palette.m3onSurface;
+                        }
+                    }
+
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: root.large ? 5 : 3
+                        spacing: 2
+
+                        Repeater {
+                            model: day.dots
+
+                            StyledRect {
+                                required property string modelData
+
+                                implicitWidth: root.large ? 5 : 4
+                                implicitHeight: implicitWidth
+                                radius: Tokens.rounding.full
+                                color: day.isToday ? Colours.palette.m3onPrimary : modelData
+                            }
+                        }
+                    }
                 }
+            }
+        }
+
+        // ---------- Months / years (3 x 4 pickers) ----------
+        Picker {
+            active: root.mode === "months"
+            labels: [...Array(12).keys()].map(m => root.locale.standaloneMonthName(m, Locale.ShortFormat))
+            isCurrent: i => i === root.today.getMonth() && root.month.getFullYear() === root.today.getFullYear()
+            isChosen: i => i === root.month.getMonth()
+            onPicked: i => {
+                root.month = new Date(root.month.getFullYear(), i, 1);
+                root.mode = "days";
+            }
+        }
+
+        Picker {
+            active: root.mode === "years"
+            labels: [...Array(12).keys()].map(i => `${root.yearPageStart + i}`)
+            isCurrent: i => root.yearPageStart + i === root.today.getFullYear()
+            isChosen: i => root.yearPageStart + i === root.month.getFullYear()
+            onPicked: i => {
+                root.month = new Date(root.yearPageStart + i, root.month.getMonth(), 1);
+                root.mode = "months";
+            }
+        }
+    }
+
+    component Picker: Grid {
+        id: picker
+
+        required property bool active
+        required property var labels
+        required property var isCurrent
+        required property var isChosen
+
+        signal picked(int index)
+
+        anchors.fill: parent
+        columns: 3
+        rowSpacing: Tokens.spacing.small
+        columnSpacing: Tokens.spacing.small
+        visible: opacity > 0
+        opacity: active ? 1 : 0
+        scale: active ? 1 : 1.08
+
+        Behavior on opacity {
+            Anim {}
+        }
+        Behavior on scale {
+            Anim {}
+        }
+
+        Repeater {
+            model: picker.labels
+
+            StyledRect {
+                id: cell
+
+                required property int index
+                required property string modelData
+                readonly property bool current: picker.isCurrent(index)
+                readonly property bool chosen: picker.isChosen(index)
+
+                width: (picker.width - picker.columnSpacing * 2) / 3
+                height: (picker.height - picker.rowSpacing * 3) / 4
+                radius: Tokens.rounding.full
+                color: current ? Colours.palette.m3primary : chosen ? Colours.palette.m3secondaryContainer : "transparent"
 
                 StateLayer {
-                    visible: root.interactive
-                    radius: Tokens.rounding.full
-                    color: Colours.palette.m3onSurface
-                    onClicked: {
-                        root.selected = day.model.date;
-                        if (!day.inMonth)
-                            root.month = new Date(day.model.date.getFullYear(), day.model.date.getMonth(), 1);
-                        root.dayClicked(day.model.date);
-                    }
+                    radius: cell.radius
+                    color: cell.current ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                    onClicked: picker.picked(cell.index)
                 }
 
                 StyledText {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: day.dots.length > 0 ? -2 : 0
-                    text: day.model.day
-                    font: (root.large ? Tokens.font.body.builders.medium : Tokens.font.body.builders.small).weight(day.isToday ? Font.Bold : Font.Normal).build()
-                    opacity: day.inMonth || day.isToday ? 1 : 0.4
-                    color: {
-                        if (day.isToday)
-                            return Colours.palette.m3onPrimary;
-                        if (day.isSelected)
-                            return Colours.palette.m3onSecondaryContainer;
-                        const dow = day.model.date.getDay();
-                        return (dow === 0 || dow === 6) ? Colours.palette.m3tertiary : Colours.palette.m3onSurface;
-                    }
-                }
-
-                Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: root.large ? 5 : 3
-                    spacing: 2
-
-                    Repeater {
-                        model: day.dots
-
-                        StyledRect {
-                            required property string modelData
-
-                            implicitWidth: root.large ? 5 : 4
-                            implicitHeight: implicitWidth
-                            radius: Tokens.rounding.full
-                            color: day.isToday ? Colours.palette.m3onPrimary : modelData
-                        }
-                    }
+                    text: cell.modelData
+                    font: (root.large ? Tokens.font.body.builders.medium : Tokens.font.body.builders.small).weight(cell.current || cell.chosen ? Font.DemiBold : Font.Normal).build()
+                    color: cell.current ? Colours.palette.m3onPrimary : cell.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
                 }
             }
         }
