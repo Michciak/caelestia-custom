@@ -31,6 +31,7 @@ GridLayout {
     }
 
     Rect {
+        tabLink: "weather"
         Layout.row: 0
         Layout.columnSpan: 2
         Layout.preferredWidth: Tokens.sizes.dashboard.weatherWidth
@@ -56,6 +57,7 @@ GridLayout {
     }
 
     Rect {
+        tabLink: "calendar"
         Layout.row: 1
         Layout.column: 1
         Layout.columnSpan: 3
@@ -72,6 +74,7 @@ GridLayout {
     }
 
     Rect {
+        tabLink: "performance"
         Layout.row: 1
         Layout.column: 4
         Layout.preferredWidth: resources.implicitWidth
@@ -99,6 +102,18 @@ GridLayout {
     }
 
     component Rect: StyledRect {
+        id: rect
+
+        // Clicking the card (outside its own buttons) opens this dashboard tab
+        property string tabLink
+
         color: Colours.tPalette.m3surfaceContainer
+
+        StateLayer {
+            visible: rect.tabLink !== ""
+            radius: rect.radius
+            color: Colours.palette.m3onSurface
+            onClicked: root.screenState.dashboardTabRequest = rect.tabLink
+        }
     }
 }

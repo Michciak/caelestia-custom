@@ -132,11 +132,11 @@ Item {
                 if (!moving || !currentItem)
                     return;
 
-                // Switch tabs after a short swipe (an eighth of the tab width)
+                // Switch tabs after a short swipe (a twentieth of the tab width)
                 const x = contentX - currentItem.x;
-                if (x > currentItem.implicitWidth / 8)
+                if (x > currentItem.implicitWidth / 20)
                     root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
-                else if (x < -currentItem.implicitWidth / 8)
+                else if (x < -currentItem.implicitWidth / 20)
                     root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
             }
 
@@ -145,9 +145,9 @@ Item {
                     return;
 
                 const x = contentX - currentItem.x;
-                if (x > currentItem.implicitWidth / 20)
+                if (x > currentItem.implicitWidth / 50)
                     root.screenState.dashboardTab = Math.min(root.screenState.dashboardTab + 1, tabs.count - 1);
-                else if (x < -currentItem.implicitWidth / 20)
+                else if (x < -currentItem.implicitWidth / 50)
                     root.screenState.dashboardTab = Math.max(root.screenState.dashboardTab - 1, 0);
                 contentX = Qt.binding(() => currentItem?.x ?? 0);
             }
