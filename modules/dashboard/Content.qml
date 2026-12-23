@@ -31,18 +31,11 @@ Item {
                 enabled: Config.dashboard.showDashboard
             },
             {
-                key: "media",
-                component: mediaComponent,
-                iconName: "queue_music",
-                text: Tr.tr("Media"),
-                enabled: Config.dashboard.showMedia
-            },
-            {
-                key: "performance",
-                component: performanceComponent,
-                iconName: "speed",
-                text: Tr.tr("Performance"),
-                enabled: Config.dashboard.showPerformance
+                key: "calendar",
+                component: calendarComponent,
+                iconName: "calendar_month",
+                text: Tr.tr("Calendar"),
+                enabled: true
             },
             {
                 key: "weather",
@@ -52,11 +45,18 @@ Item {
                 enabled: Config.dashboard.showWeather
             },
             {
-                key: "calendar",
-                component: calendarComponent,
-                iconName: "calendar_month",
-                text: Tr.tr("Calendar"),
-                enabled: true
+                key: "performance",
+                component: performanceComponent,
+                iconName: "speed",
+                text: Tr.tr("Performance"),
+                enabled: Config.dashboard.showPerformance
+            },
+            {
+                key: "media",
+                component: mediaComponent,
+                iconName: "queue_music",
+                text: Tr.tr("Media"),
+                enabled: Config.dashboard.showMedia
             }
         ];
         return allTabs.filter(tab => tab.enabled);

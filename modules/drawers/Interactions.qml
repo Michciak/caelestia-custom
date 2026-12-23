@@ -24,6 +24,12 @@ CustomMouseArea {
     property bool utilitiesShortcutActive
     property bool sidebarShortcutActive
 
+    // Dashboard opened from the bar clock closes a few seconds after the cursor moves elsewhere
+    function armDashboardAutoClose(): void {
+        if (screenState.dashboard && dashboardShortcutActive && screenState.dashboardAutoClose && !dashboardAutoCloseTimer.running)
+            dashboardAutoCloseTimer.start();
+    }
+
     function withinPanelHeight(panel: Item, x: real, y: real): bool {
         const panelY = root.borderThickness + panel.y;
         return y >= panelY - Config.border.rounding && y <= panelY + panel.height + Config.border.rounding;
@@ -75,6 +81,8 @@ CustomMouseArea {
 
             if (!dashboardShortcutActive)
                 screenState.dashboard = false;
+            else
+                root.armDashboardAutoClose();
 
             if (!utilitiesShortcutActive)
                 screenState.utilities = false;
@@ -222,6 +230,10 @@ CustomMouseArea {
         } else if (showDashboard) {
             // If hovering over dashboard area while in shortcut mode, transition to hover control
             dashboardShortcutActive = false;
+            dashboardAutoCloseTimer.stop();
+            screenState.dashboardAutoClose = false;
+        } else {
+            armDashboardAutoClose();
         }
 
         // Show/hide dashboard on drag (for touchscreen devices)
@@ -286,6 +298,8 @@ CustomMouseArea {
             } else {
                 // Dashboard hidden, clear shortcut flag
                 root.dashboardShortcutActive = false;
+                root.screenState.dashboardAutoClose = false;
+                dashboardAutoCloseTimer.stop();
             }
         }
 
@@ -333,5 +347,15 @@ CustomMouseArea {
         }
 
         target: root.screenState
+    }
+
+    Timer {
+        id: dashboardAutoCloseTimer
+
+        interval: 3000
+        onTriggered: {
+            if (root.dashboardShortcutActive && root.screenState.dashboardAutoClose && !(root.containsMouse && root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY)))
+                root.screenState.dashboard = false;
+        }
     }
 }

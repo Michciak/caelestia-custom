@@ -19,4 +19,6 @@ PersistentProperties {
     property string dashboardTabRequest
     // Day selected in the Calendar tab
     property date calendarSelected: new Date()
+    // Dashboard opened from the bar clock: close it a few seconds after the cursor moves away
+    property bool dashboardAutoClose
 }

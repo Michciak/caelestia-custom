@@ -69,6 +69,7 @@ Singleton {
         if (!state)
             return;
         state.dashboardTabRequest = "calendar";
+        state.dashboardAutoClose = true;
         state.dashboard = true;
     }
 
