@@ -16,8 +16,8 @@ Item {
     required property FileDialog facePicker
 
     // Swipe distances (px) to change tab: while moving, and when a swipe ends early
-    readonly property real swipeThreshold: 30
-    readonly property real swipeSettleThreshold: 10
+    readonly property real swipeThreshold: 15
+    readonly property real swipeSettleThreshold: 5
 
     readonly property var dashboardTabs: {
         const allTabs = [
