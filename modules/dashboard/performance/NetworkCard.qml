@@ -117,36 +117,49 @@ StyledRect {
             }
         }
 
-        // Current speeds: download and upload side by side
+        // Current speeds: download and upload side by side, each in a fixed half
+        // so nothing shifts when the values change
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
 
-            MaterialIcon {
-                text: "download"
-                color: Colours.palette.m3tertiary
-                fontStyle: Tokens.font.icon.medium
+            Speed {
+                icon: "download"
+                value: NetworkUsage.downloadSpeed ?? 0
+                colour: Colours.palette.m3tertiary
             }
 
-            StyledText {
-                Layout.fillWidth: true
-                text: Units.formatBytes(NetworkUsage.downloadSpeed ?? 0, true)
-                font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-                color: Colours.palette.m3tertiary
+            Speed {
+                icon: "upload"
+                value: NetworkUsage.uploadSpeed ?? 0
+                colour: Colours.palette.m3secondary
             }
+        }
+    }
 
-            MaterialIcon {
-                text: "upload"
-                color: Colours.palette.m3secondary
-                fontStyle: Tokens.font.icon.medium
-            }
+    component Speed: RowLayout {
+        id: speed
 
-            StyledText {
-                Layout.fillWidth: true
-                text: Units.formatBytes(NetworkUsage.uploadSpeed ?? 0, true)
-                font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-                color: Colours.palette.m3secondary
-            }
+        required property string icon
+        required property real value
+        required property color colour
+
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1 // both halves get the same share of the row
+        spacing: Tokens.spacing.small
+
+        MaterialIcon {
+            text: speed.icon
+            color: speed.colour
+            fontStyle: Tokens.font.icon.medium
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            text: Units.formatBytes(speed.value, true)
+            elide: Text.ElideRight
+            font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+            color: speed.colour
         }
     }
 }

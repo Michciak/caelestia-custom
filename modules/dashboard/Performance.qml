@@ -163,7 +163,7 @@ Item {
                         icon: "hard_drive"
                         label: Tr.tr("Storage")
                         caption: disk ? Units.formatKibUsage(disk.used, disk.total) : Tr.tr("No disks detected")
-                        detail: disk?.mount ?? ""
+                        detail: Tr.trCtx("Used", "storage used")
                         value: disk?.perc ?? 0
                         accent: Colours.palette.m3secondary
                         actionIcon: Storage.disks.length > 1 ? "swap_horiz" : ""
