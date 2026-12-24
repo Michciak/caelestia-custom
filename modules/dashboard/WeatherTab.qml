@@ -45,7 +45,7 @@ Item {
                         Layout.fillWidth: true
                         text: Weather.city || Tr.tr("Loading...")
                         elide: Text.ElideRight
-                        font: Tokens.font.title.builders.small.weight(Font.DemiBold).build()
+                        font: Tokens.font.title.builders.large.weight(Font.DemiBold).build()
                         color: Colours.palette.m3onSurface
                     }
 
@@ -53,7 +53,7 @@ Item {
                         Layout.fillWidth: true
                         text: Tr.formatDateTime(new Date(), "dddd, MMMM d")
                         elide: Text.ElideRight
-                        font: Tokens.font.body.small
+                        font: Tokens.font.body.medium
                         color: Colours.palette.m3onSurfaceVariant
                     }
 
@@ -97,7 +97,7 @@ Item {
 
                     MaterialIcon {
                         text: Weather.icon
-                        fontStyle: Tokens.font.icon.large
+                        fontStyle: Tokens.font.icon.extraLarge
                         color: Colours.palette.m3secondary
                         animate: true
                     }
@@ -108,7 +108,7 @@ Item {
 
                         StyledText {
                             text: Weather.temp
-                            font: Tokens.font.body.builders.large.weight(Font.DemiBold).build()
+                            font: Tokens.font.headline.builders.small.weight(Font.DemiBold).build()
                             color: Colours.palette.m3primary
                         }
 
@@ -116,7 +116,7 @@ Item {
                             Layout.fillWidth: true
                             text: Weather.description
                             elide: Text.ElideRight
-                            font: Tokens.font.label.small
+                            font: Tokens.font.body.small
                             color: Colours.palette.m3onSurfaceVariant
                         }
                     }
@@ -124,7 +124,7 @@ Item {
                     Divider {}
 
                     StatContent {
-                        Layout.preferredWidth: 110
+                        Layout.preferredWidth: 140
                         icon: "thermostat"
                         label: Tr.trCtx("Feels like", "apparent temperature")
                         value: Weather.feelsLike
@@ -157,7 +157,7 @@ Item {
                     Divider {}
 
                     StatContent {
-                        Layout.preferredWidth: 110
+                        Layout.preferredWidth: 140
                         icon: "air"
                         label: Tr.tr("Wind")
                         value: Weather.windSpeed ? Tr.tr("%1 km/h").arg(Weather.windSpeed) : "--"
@@ -182,7 +182,7 @@ Item {
                     required property var modelData
 
                     Layout.fillWidth: true
-                    implicitWidth: 80
+                    implicitWidth: 96
                     implicitHeight: dayCol.implicitHeight + Tokens.padding.medium * 2
                     radius: Tokens.rounding.large
                     color: Colours.tPalette.m3surfaceContainer
@@ -196,7 +196,7 @@ Item {
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
                             text: day.index === 0 ? Tr.trCtx("Today", "forecast column") : Tr.formatDateTime(new Date(day.modelData.date), "ddd")
-                            font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
+                            font: Tokens.font.title.builders.small.weight(Font.DemiBold).build()
                             color: Colours.palette.m3primary
                         }
 
@@ -204,7 +204,7 @@ Item {
                             Layout.topMargin: -Tokens.spacing.extraSmall
                             Layout.alignment: Qt.AlignHCenter
                             text: Tr.formatDateTime(new Date(day.modelData.date), "MMM d")
-                            font: Tokens.font.body.small
+                            font: Tokens.font.body.medium
                             opacity: 0.7
                             color: Colours.palette.m3onSurfaceVariant
                         }
@@ -212,7 +212,7 @@ Item {
                         MaterialIcon {
                             Layout.alignment: Qt.AlignHCenter
                             text: day.modelData.icon
-                            fontStyle: Tokens.font.icon.large
+                            fontStyle: Tokens.font.icon.extraLarge
                             color: Colours.palette.m3secondary
                         }
 
@@ -223,7 +223,7 @@ Item {
                                 const max = Weather.formatTemp(day.modelData.maxTempC, true);
                                 return Tr.trCtx("%1 / %2", "min/max temperature").arg(min).arg(max);
                             }
-                            font: Tokens.font.body.builders.small.weight(Font.DemiBold).build()
+                            font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
                             color: Colours.palette.m3tertiary
                         }
                     }
@@ -260,7 +260,7 @@ Item {
         MaterialIcon {
             text: stat.icon
             color: stat.colour
-            fontStyle: Tokens.font.icon.medium
+            fontStyle: Tokens.font.icon.large
         }
 
         ColumnLayout {
@@ -269,7 +269,7 @@ Item {
 
             StyledText {
                 text: stat.label
-                font: Tokens.font.label.small
+                font: Tokens.font.body.small
                 color: Colours.palette.m3onSurfaceVariant
             }
 
@@ -277,7 +277,7 @@ Item {
                 Layout.fillWidth: true
                 text: stat.value
                 elide: Text.ElideRight
-                font: Tokens.font.body.builders.small.weight(Font.DemiBold).build()
+                font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
                 color: Colours.palette.m3onSurface
             }
         }
