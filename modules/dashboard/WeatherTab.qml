@@ -27,7 +27,7 @@ Item {
 
             // Left column: location card above a sunrise/sunset card
             ColumnLayout {
-                Layout.fillWidth: true
+                Layout.fillWidth: false
                 Layout.fillHeight: true
                 spacing: Tokens.spacing.small
 
@@ -96,7 +96,8 @@ Item {
 
             // Current temperature: icon, temperature and description stacked and centred
             Card {
-                Layout.preferredWidth: nowCol.implicitWidth + Tokens.padding.large * 2
+                Layout.fillWidth: true
+                implicitWidth: nowCol.implicitWidth + Tokens.padding.large * 2
                 implicitHeight: nowCol.implicitHeight + Tokens.padding.medium * 2
 
                 ColumnLayout {
