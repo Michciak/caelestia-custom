@@ -25,6 +25,7 @@ StyledRect {
 
         anchors.fill: parent
         anchors.margins: Tokens.padding.large
+        anchors.topMargin: Tokens.padding.medium
         anchors.bottomMargin: Tokens.padding.medium
         spacing: 0
 
@@ -41,111 +42,110 @@ StyledRect {
                 text: Tr.tr("Network")
                 font: Tokens.font.title.small
             }
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            // Session totals
-            StyledText {
-                text: {
-                    const downText = Units.formatBytes(NetworkUsage.downloadTotal ?? 0);
-                    const upText = Units.formatBytes(NetworkUsage.uploadTotal ?? 0);
-                    // TRANSLATORS: %1 = downloaded total, %2 = uploaded total
-                    return Tr.tr("↓%1 ↑%2").arg(downText).arg(upText);
-                }
-                font: Tokens.font.body.small
-                color: Colours.palette.m3onSurfaceVariant
-            }
         }
 
-        // Sparkline graph
-        Item {
-            Layout.topMargin: Tokens.spacing.medium
-            Layout.bottomMargin: Tokens.spacing.small
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            SparklineItem {
-                id: sparkline
-
-                property real targetMax: 1024
-                property real smoothMax: targetMax
-
-                anchors.fill: parent
-                line1: NetworkUsage.uploadBuffer
-                line1Color: Colours.palette.m3secondary
-                line1FillAlpha: 0.15
-                line2: NetworkUsage.downloadBuffer
-                line2Color: Colours.palette.m3tertiary
-                line2FillAlpha: 0.2
-                maxValue: smoothMax
-                historyLength: NetworkUsage.historyLength
-
-                Connections {
-                    function onValuesChanged(): void {
-                        sparkline.targetMax = Math.max(NetworkUsage.downloadBuffer.maximum, NetworkUsage.uploadBuffer.maximum, 1024);
-                        slideAnim.restart();
-                    }
-
-                    target: NetworkUsage.downloadBuffer
-                }
-
-                NumberAnimation {
-                    id: slideAnim
-
-                    target: sparkline
-                    property: "slideProgress"
-                    from: 0
-                    to: 1
-                    easing.type: Easing.Linear
-                    duration: GlobalConfig.dashboard.resourceUpdateInterval
-                }
-
-                Behavior on smoothMax {
-                    Anim {}
-                }
-            }
-
-            // "Collecting data" placeholder
-            StyledText {
-                anchors.centerIn: parent
-                text: Tr.tr("Collecting data...")
-                font: Tokens.font.body.small
-                color: Colours.palette.m3outline
-                visible: NetworkUsage.downloadBuffer.count < 2
-            }
-        }
-
-        // Current speeds: download and upload side by side, each in a fixed half
-        // so nothing shifts when the values change
+        // Body: stats on the left, a smaller graph on the right
         RowLayout {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.small
+            Layout.fillHeight: true
+            spacing: Tokens.spacing.medium
 
-            Speed {
-                icon: "download"
-                value: NetworkUsage.downloadSpeed ?? 0
-                colour: Colours.palette.m3tertiary
+            ColumnLayout {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.fillWidth: false // the graph takes the rest of the width
+                spacing: Tokens.spacing.extraSmall
+
+                Speed {
+                    icon: "download"
+                    label: Tr.trCtx("Download", "network throughput")
+                    text: Units.formatBytes(NetworkUsage.downloadSpeed ?? 0, true)
+                    colour: Colours.palette.m3tertiary
+                }
+
+                Speed {
+                    icon: "upload"
+                    label: Tr.trCtx("Upload", "network throughput")
+                    text: Units.formatBytes(NetworkUsage.uploadSpeed ?? 0, true)
+                    colour: Colours.palette.m3secondary
+                }
+
+                Speed {
+                    icon: "history"
+                    label: Tr.trCtx("Total", "total network data transferred")
+                    // TRANSLATORS: %1 = downloaded total, %2 = uploaded total
+                    text: Tr.tr("↓%1 ↑%2").arg(Units.formatBytes(NetworkUsage.downloadTotal ?? 0)).arg(Units.formatBytes(NetworkUsage.uploadTotal ?? 0))
+                    colour: Colours.palette.m3onSurfaceVariant
+                }
             }
 
-            Speed {
-                icon: "upload"
-                value: NetworkUsage.uploadSpeed ?? 0
-                colour: Colours.palette.m3secondary
+            // Sparkline graph
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+
+                SparklineItem {
+                    id: sparkline
+
+                    property real targetMax: 1024
+                    property real smoothMax: targetMax
+
+                    anchors.fill: parent
+                    line1: NetworkUsage.uploadBuffer
+                    line1Color: Colours.palette.m3secondary
+                    line1FillAlpha: 0.15
+                    line2: NetworkUsage.downloadBuffer
+                    line2Color: Colours.palette.m3tertiary
+                    line2FillAlpha: 0.2
+                    maxValue: smoothMax
+                    historyLength: NetworkUsage.historyLength
+
+                    Connections {
+                        function onValuesChanged(): void {
+                            sparkline.targetMax = Math.max(NetworkUsage.downloadBuffer.maximum, NetworkUsage.uploadBuffer.maximum, 1024);
+                            slideAnim.restart();
+                        }
+
+                        target: NetworkUsage.downloadBuffer
+                    }
+
+                    NumberAnimation {
+                        id: slideAnim
+
+                        target: sparkline
+                        property: "slideProgress"
+                        from: 0
+                        to: 1
+                        easing.type: Easing.Linear
+                        duration: GlobalConfig.dashboard.resourceUpdateInterval
+                    }
+
+                    Behavior on smoothMax {
+                        Anim {}
+                    }
+                }
+
+                // "Collecting data" placeholder
+                StyledText {
+                    anchors.centerIn: parent
+                    text: Tr.tr("Collecting data...")
+                    font: Tokens.font.body.small
+                    color: Colours.palette.m3outline
+                    visible: NetworkUsage.downloadBuffer.count < 2
+                }
             }
         }
     }
 
+    // Icon with a small label above a value; fixed width so values changing length don't move anything
     component Speed: RowLayout {
         id: speed
 
         required property string icon
-        required property real value
+        required property string label
+        required property string text
         required property color colour
 
-        Layout.fillWidth: true
-        Layout.preferredWidth: 1 // both halves get the same share of the row
         spacing: Tokens.spacing.small
 
         MaterialIcon {
@@ -154,12 +154,23 @@ StyledRect {
             fontStyle: Tokens.font.icon.medium
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            text: Units.formatBytes(speed.value, true)
-            elide: Text.ElideRight
-            font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
-            color: speed.colour
+        ColumnLayout {
+            Layout.preferredWidth: 132
+            spacing: -2
+
+            StyledText {
+                text: speed.label
+                font: Tokens.font.label.small
+                color: Colours.palette.m3onSurfaceVariant
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                text: speed.text
+                elide: Text.ElideRight
+                font: Tokens.font.body.builders.small.weight(Font.DemiBold).build()
+                color: speed.colour
+            }
         }
     }
 }
