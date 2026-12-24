@@ -31,19 +31,19 @@ StyledRect {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.margins: Tokens.padding.extraLarge
+        anchors.margins: Tokens.padding.large
         spacing: 0
 
         RowLayout {
             id: row
 
             Layout.alignment: Qt.AlignHCenter
-            spacing: Tokens.spacing.large
+            spacing: Tokens.spacing.medium
 
             CircularProgress {
                 fgColour: root.accent
                 value: root.percentage
-                implicitSize: usageColumn.implicitHeight + thickness + Tokens.padding.large * 2
+                implicitSize: usageColumn.implicitHeight + thickness + Tokens.padding.small * 2
                 startAngle: -225
                 sweepAngle: 270
 
@@ -67,7 +67,7 @@ StyledRect {
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
                         text: Strings.percentOne(root.percentage)
-                        font: Tokens.font.title.builders.large.width(90).build()
+                        font: Tokens.font.title.builders.medium.width(90).build()
                         color: root.accent
                     }
 
@@ -86,12 +86,12 @@ StyledRect {
 
                 StyledText {
                     text: Tr.tr("Storage")
-                    font: Tokens.font.title.medium
+                    font: Tokens.font.title.small
                 }
 
                 StyledText {
                     text: Storage.primaryDisk ? Units.formatKibUsage(Storage.primaryDisk.used, Storage.primaryDisk.total) : Tr.tr("No disks detected")
-                    font: Tokens.font.body.large
+                    font: Tokens.font.body.medium
                     color: root.accent
                 }
             }
