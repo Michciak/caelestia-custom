@@ -25,44 +25,58 @@ Item {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
 
-            // Location with sunrise/sunset below it
-            Card {
-                Layout.preferredWidth: placeCol.implicitWidth + Tokens.padding.large + Tokens.padding.medium
-                implicitHeight: placeCol.implicitHeight + Tokens.padding.medium * 2
+            // Left column: location card above a sunrise/sunset card
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: Tokens.spacing.small
 
-                ColumnLayout {
-                    id: placeCol
+                Card {
+                    Layout.fillWidth: true
+                    implicitWidth: placeCol.implicitWidth + Tokens.padding.large * 2
+                    implicitHeight: placeCol.implicitHeight + Tokens.padding.medium * 2
 
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.medium
-                    anchors.leftMargin: Tokens.padding.large
-                    spacing: 0
+                    ColumnLayout {
+                        id: placeCol
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: Weather.city || Tr.tr("Loading...")
-                        elide: Text.ElideRight
-                        font: Tokens.font.title.builders.large.weight(Font.DemiBold).build()
-                        color: Colours.palette.m3onSurface
+                        anchors.fill: parent
+                        anchors.margins: Tokens.padding.medium
+                        anchors.leftMargin: Tokens.padding.large
+                        spacing: 0
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: Weather.city || Tr.tr("Loading...")
+                            elide: Text.ElideRight
+                            font: Tokens.font.title.builders.large.weight(Font.DemiBold).build()
+                            color: Colours.palette.m3onSurface
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: Tr.formatDateTime(new Date(), "dddd, MMMM d")
+                            elide: Text.ElideRight
+                            font: Tokens.font.body.medium
+                            color: Colours.palette.m3onSurfaceVariant
+                        }
                     }
+                }
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: Tr.formatDateTime(new Date(), "dddd, MMMM d")
-                        elide: Text.ElideRight
-                        font: Tokens.font.body.medium
-                        color: Colours.palette.m3onSurfaceVariant
-                    }
-
-                    Item {
-                        Layout.fillHeight: true
-                        implicitHeight: Tokens.spacing.small
-                    }
+                Card {
+                    Layout.fillWidth: true
+                    implicitWidth: sunRow.implicitWidth + Tokens.padding.large * 2
+                    implicitHeight: sunRow.implicitHeight + Tokens.padding.medium * 2
 
                     RowLayout {
+                        id: sunRow
+
+                        anchors.fill: parent
+                        anchors.margins: Tokens.padding.medium
+                        anchors.leftMargin: Tokens.padding.large
                         spacing: Tokens.spacing.large
 
                         StatContent {
+                            Layout.fillWidth: true
                             icon: "wb_twilight"
                             label: Tr.tr("Sunrise")
                             value: Weather.sunrise
@@ -70,6 +84,7 @@ Item {
                         }
 
                         StatContent {
+                            Layout.fillWidth: true
                             icon: "bedtime"
                             label: Tr.tr("Sunset")
                             value: Weather.sunset
@@ -79,7 +94,7 @@ Item {
                 }
             }
 
-            // Current temperature: icon + temperature on top, description below (narrow)
+            // Current temperature: icon, temperature and description stacked and centred
             Card {
                 Layout.preferredWidth: nowCol.implicitWidth + Tokens.padding.large * 2
                 implicitHeight: nowCol.implicitHeight + Tokens.padding.medium * 2
@@ -88,24 +103,21 @@ Item {
                     id: nowCol
 
                     anchors.centerIn: parent
-                    spacing: Tokens.spacing.extraSmall
+                    spacing: 0
 
-                    RowLayout {
+                    MaterialIcon {
                         Layout.alignment: Qt.AlignHCenter
-                        spacing: Tokens.spacing.small
+                        text: Weather.icon
+                        fontStyle: Tokens.font.icon.builders.extraLarge.scale(1.4).build()
+                        color: Colours.palette.m3secondary
+                        animate: true
+                    }
 
-                        MaterialIcon {
-                            text: Weather.icon
-                            fontStyle: Tokens.font.icon.extraLarge
-                            color: Colours.palette.m3secondary
-                            animate: true
-                        }
-
-                        StyledText {
-                            text: Weather.temp
-                            font: Tokens.font.headline.builders.small.weight(Font.DemiBold).build()
-                            color: Colours.palette.m3primary
-                        }
+                    StyledText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: Weather.temp
+                        font: Tokens.font.headline.builders.small.weight(Font.DemiBold).build()
+                        color: Colours.palette.m3primary
                     }
 
                     StyledText {
@@ -119,8 +131,7 @@ Item {
 
             // Feels like, humidity and wind stacked in one column
             Card {
-                Layout.fillWidth: true
-                implicitWidth: statsCol.implicitWidth + Tokens.padding.large * 2
+                Layout.preferredWidth: statsCol.implicitWidth + Tokens.padding.large + Tokens.padding.medium
                 implicitHeight: statsCol.implicitHeight + Tokens.padding.medium * 2
 
                 ColumnLayout {
