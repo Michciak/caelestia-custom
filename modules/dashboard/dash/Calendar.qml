@@ -10,6 +10,7 @@ import qs.components
 import qs.components.controls
 import qs.components.effects
 import qs.services
+import qs.services as Services
 
 CustomMouseArea {
     id: root
@@ -223,6 +224,28 @@ CustomMouseArea {
                         }
                         opacity: dayItem.model.today || dayItem.model.month === grid.month ? 1 : 0.4
                         font: Tokens.font.body.small
+                    }
+
+                    // Dots for days with calendar events (one per calendar, up to 3)
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.top: text.bottom
+                        anchors.topMargin: -1
+                        spacing: 2
+                        opacity: text.opacity
+
+                        Repeater {
+                            model: Services.Calendar.coloursOn(dayItem.model.date, 3)
+
+                            StyledRect {
+                                required property string modelData
+
+                                implicitWidth: 4
+                                implicitHeight: 4
+                                radius: Tokens.rounding.full
+                                color: modelData
+                            }
+                        }
                     }
                 }
             }
