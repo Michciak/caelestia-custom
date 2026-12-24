@@ -18,6 +18,19 @@ Item {
         return (name || "").replace(/^(AMD|Intel(\(R\))?|NVIDIA)\s+/i, "").replace(/\s+w\/.*$/i, "").replace(/\(TM\)|\(R\)/gi, "").trim();
     }
 
+    // Switch the storage card to the next disk
+    function nextDisk(): void {
+        const disks = Storage.disks;
+        const n = disks.length;
+        if (n < 2)
+            return;
+        let i = 0;
+        for (; i < n; i++)
+            if (disks[i] === Storage.primaryDisk)
+                break;
+        Storage.manualPrimaryDisk = disks[(i + 1) % n];
+    }
+
     implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth
     implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight
 
@@ -134,7 +147,7 @@ Item {
                 }
             }
 
-            // Bottom row: storage bar and network
+            // Bottom row: storage gauge and network (with its graph)
             RowLayout {
                 spacing: Tokens.spacing.medium
                 visible: storageCard.active || networkCard.active
@@ -142,8 +155,24 @@ Item {
                 WrappedLoader {
                     id: storageCard
 
+                    Layout.fillWidth: false
                     active: Config.dashboard.performance.showStorage
-                    sourceComponent: StorageBarCard {}
+                    sourceComponent: RingCard {
+                        readonly property var disk: Storage.primaryDisk
+
+                        icon: "hard_drive"
+                        label: Tr.tr("Storage")
+                        caption: disk ? Units.formatKibUsage(disk.used, disk.total) : Tr.tr("No disks detected")
+                        detail: disk?.mount ?? ""
+                        value: disk?.perc ?? 0
+                        accent: Colours.palette.m3secondary
+                        actionIcon: Storage.disks.length > 1 ? "swap_horiz" : ""
+                        onActionClicked: root.nextDisk()
+
+                        ServiceRef {
+                            service: Storage
+                        }
+                    }
                 }
 
                 WrappedLoader {

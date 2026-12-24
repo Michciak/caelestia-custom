@@ -39,7 +39,23 @@ StyledRect {
 
             StyledText {
                 text: Tr.tr("Network")
-                font: Tokens.font.title.medium
+                font: Tokens.font.title.small
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            // Session totals
+            StyledText {
+                text: {
+                    const downText = Units.formatBytes(NetworkUsage.downloadTotal ?? 0);
+                    const upText = Units.formatBytes(NetworkUsage.uploadTotal ?? 0);
+                    // TRANSLATORS: %1 = downloaded total, %2 = uploaded total
+                    return Tr.tr("↓%1 ↑%2").arg(downText).arg(upText);
+                }
+                font: Tokens.font.body.small
+                color: Colours.palette.m3onSurfaceVariant
             }
         }
 
@@ -101,7 +117,7 @@ StyledRect {
             }
         }
 
-        // Download row
+        // Current speeds: download and upload side by side
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spacing.small
@@ -113,26 +129,11 @@ StyledRect {
             }
 
             StyledText {
-                text: Tr.trCtx("Download", "network throughput")
-                font: Tokens.font.body.small
-                color: Colours.palette.m3onSurfaceVariant
-            }
-
-            Item {
                 Layout.fillWidth: true
-            }
-
-            StyledText {
                 text: Units.formatBytes(NetworkUsage.downloadSpeed ?? 0, true)
                 font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
                 color: Colours.palette.m3tertiary
             }
-        }
-
-        // Upload row
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.small
 
             MaterialIcon {
                 text: "upload"
@@ -141,52 +142,10 @@ StyledRect {
             }
 
             StyledText {
-                text: Tr.trCtx("Upload", "network throughput")
-                font: Tokens.font.body.small
-                color: Colours.palette.m3onSurfaceVariant
-            }
-
-            Item {
                 Layout.fillWidth: true
-            }
-
-            StyledText {
                 text: Units.formatBytes(NetworkUsage.uploadSpeed ?? 0, true)
                 font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
                 color: Colours.palette.m3secondary
-            }
-        }
-
-        // Session totals
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.small
-
-            MaterialIcon {
-                text: "history"
-                color: Colours.palette.m3onSurfaceVariant
-                fontStyle: Tokens.font.icon.medium
-            }
-
-            StyledText {
-                text: Tr.trCtx("Total", "total network data transferred")
-                font: Tokens.font.body.small
-                color: Colours.palette.m3onSurfaceVariant
-            }
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            StyledText {
-                text: {
-                    const downText = Units.formatBytes(NetworkUsage.downloadTotal ?? 0);
-                    const upText = Units.formatBytes(NetworkUsage.uploadTotal ?? 0);
-                    // TRANSLATORS: %1 = downloaded total, %2 = uploaded total
-                    return Tr.tr("↓%1 ↑%2").arg(downText).arg(upText);
-                }
-                font: Tokens.font.body.small
-                color: Colours.palette.m3onSurfaceVariant
             }
         }
     }

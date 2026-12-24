@@ -18,6 +18,9 @@ StyledRect {
     property string detail // inside the ring, under the percentage (e.g. temperature)
     property string caption // under the ring (e.g. model name)
     property bool alert // colours the detail as an error (e.g. too hot)
+    property string actionIcon // optional small button in the header (e.g. switch disk)
+
+    signal actionClicked
 
     color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.extraLarge
@@ -51,6 +54,16 @@ StyledRect {
                 text: root.label
                 elide: Text.ElideRight
                 font: Tokens.font.title.small
+            }
+
+            IconButton {
+                visible: root.actionIcon !== ""
+                isRound: true
+                icon: root.actionIcon
+                type: IconButton.Text
+                font: Tokens.font.icon.builders.small.build()
+                padding: Tokens.padding.extraSmall
+                onClicked: root.actionClicked()
             }
         }
 
