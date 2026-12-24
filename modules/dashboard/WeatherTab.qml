@@ -6,7 +6,7 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Compact weather tab: location + sun, now + feels like, humidity + wind, then 7 forecast tiles.
+// Compact weather tab: location + sun, current temperature, a column of stats, then 7 forecast tiles.
 Item {
     id: root
 
@@ -20,16 +20,13 @@ Item {
         anchors.fill: parent
         spacing: Tokens.spacing.medium
 
-        // ---------- Current conditions: location + sun | now + feels like / humidity + wind ----------
-        GridLayout {
+        // ---------- Current conditions: location + sun | now | feels like, humidity, wind ----------
+        RowLayout {
             Layout.fillWidth: true
-            columns: 2
-            rowSpacing: Tokens.spacing.small
-            columnSpacing: Tokens.spacing.small
+            spacing: Tokens.spacing.small
 
-            // Location with sunrise/sunset below it (spans both rows)
+            // Location with sunrise/sunset below it
             Card {
-                Layout.rowSpan: 2
                 Layout.preferredWidth: placeCol.implicitWidth + Tokens.padding.large + Tokens.padding.medium
                 implicitHeight: placeCol.implicitHeight + Tokens.padding.medium * 2
 
@@ -82,82 +79,76 @@ Item {
                 }
             }
 
-            // Current temperature | feels like
+            // Current temperature: icon + temperature on top, description below (narrow)
             Card {
-                Layout.fillWidth: true
-                implicitHeight: nowRow.implicitHeight + Tokens.padding.medium * 2
+                Layout.preferredWidth: nowCol.implicitWidth + Tokens.padding.large * 2
+                implicitHeight: nowCol.implicitHeight + Tokens.padding.medium * 2
 
-                RowLayout {
-                    id: nowRow
+                ColumnLayout {
+                    id: nowCol
 
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.medium
-                    anchors.leftMargin: Tokens.padding.large
-                    spacing: Tokens.spacing.medium
+                    anchors.centerIn: parent
+                    spacing: Tokens.spacing.extraSmall
 
-                    MaterialIcon {
-                        text: Weather.icon
-                        fontStyle: Tokens.font.icon.extraLarge
-                        color: Colours.palette.m3secondary
-                        animate: true
-                    }
+                    RowLayout {
+                        Layout.alignment: Qt.AlignHCenter
+                        spacing: Tokens.spacing.small
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
+                        MaterialIcon {
+                            text: Weather.icon
+                            fontStyle: Tokens.font.icon.extraLarge
+                            color: Colours.palette.m3secondary
+                            animate: true
+                        }
 
                         StyledText {
                             text: Weather.temp
                             font: Tokens.font.headline.builders.small.weight(Font.DemiBold).build()
                             color: Colours.palette.m3primary
                         }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: Weather.description
-                            elide: Text.ElideRight
-                            font: Tokens.font.body.small
-                            color: Colours.palette.m3onSurfaceVariant
-                        }
                     }
 
-                    Divider {}
+                    StyledText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: Weather.description
+                        font: Tokens.font.body.medium
+                        color: Colours.palette.m3onSurfaceVariant
+                    }
+                }
+            }
+
+            // Feels like, humidity and wind stacked in one column
+            Card {
+                Layout.fillWidth: true
+                implicitWidth: statsCol.implicitWidth + Tokens.padding.large * 2
+                implicitHeight: statsCol.implicitHeight + Tokens.padding.medium * 2
+
+                ColumnLayout {
+                    id: statsCol
+
+                    anchors.fill: parent
+                    anchors.margins: Tokens.padding.medium
+                    anchors.leftMargin: Tokens.padding.large
+                    spacing: Tokens.spacing.extraSmall
 
                     StatContent {
-                        Layout.preferredWidth: 140
+                        Layout.fillHeight: true
                         icon: "thermostat"
                         label: Tr.trCtx("Feels like", "apparent temperature")
                         value: Weather.feelsLike
                         colour: Colours.palette.m3primary
                     }
-                }
-            }
-
-            // Humidity | wind
-            Card {
-                Layout.fillWidth: true
-                implicitHeight: airRow.implicitHeight + Tokens.padding.medium * 2
-
-                RowLayout {
-                    id: airRow
-
-                    anchors.fill: parent
-                    anchors.margins: Tokens.padding.medium
-                    anchors.leftMargin: Tokens.padding.large
-                    spacing: Tokens.spacing.medium
 
                     StatContent {
-                        Layout.fillWidth: true
+                        Layout.fillHeight: true
                         icon: "water_drop"
                         label: Tr.tr("Humidity")
                         value: Strings.percent(Weather.humidity)
                         colour: Colours.palette.m3secondary
                     }
 
-                    Divider {}
-
                     StatContent {
-                        Layout.preferredWidth: 140
+                        Layout.fillHeight: true
                         icon: "air"
                         label: Tr.tr("Wind")
                         value: Weather.windSpeed ? Tr.tr("%1 km/h").arg(Weather.windSpeed) : "--"
