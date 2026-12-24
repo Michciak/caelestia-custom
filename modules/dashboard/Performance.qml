@@ -6,10 +6,17 @@ import Caelestia.I18n
 import Caelestia.Services
 import qs.components
 import qs.services
+import qs.utils
 import qs.modules.dashboard.performance
 
 Item {
     id: root
+
+    // Shorter hardware names for the small gauge cards: drop the vendor prefix and
+    // a trailing "w/ ..." (e.g. "AMD Ryzen AI Max+ 392 w/ Radeon 8060S" -> "Ryzen AI Max+ 392")
+    function shortName(name: string): string {
+        return (name || "").replace(/^(AMD|Intel(\(R\))?|NVIDIA)\s+/i, "").replace(/\s+w\/.*$/i, "").replace(/\(TM\)|\(R\)/gi, "").trim();
+    }
 
     implicitWidth: placeholder.active ? Tokens.sizes.dashboard.perfPlaceholderWidth : content.implicitWidth
     implicitHeight: placeholder.active ? placeholder.implicitHeight + Tokens.padding.extraLarge * 2 : content.implicitHeight
@@ -62,21 +69,24 @@ Item {
             Layout.fillWidth: true
             spacing: Tokens.spacing.medium
 
+            // Top row: CPU, GPU and Memory ring gauges
             RowLayout {
+                Layout.fillHeight: true
                 spacing: Tokens.spacing.medium
-                visible: cpuCard.active || gpuCard.active
+                visible: cpuCard.active || gpuCard.active || memoryCard.active
 
                 WrappedLoader {
                     id: cpuCard
 
                     active: Config.dashboard.performance.showCpu
 
-                    sourceComponent: HeroCard {
+                    sourceComponent: RingCard {
                         icon: "memory"
                         label: Tr.tr("CPU")
-                        subLabel: Cpu.name
-                        usage: Cpu.percentage
-                        temperature: Cpu.temperature
+                        caption: root.shortName(Cpu.name)
+                        value: Cpu.percentage
+                        detail: Units.formatSensorTemp(Cpu.temperature)
+                        alert: Cpu.temperature > 90
                         accent: Colours.palette.m3primary
 
                         ServiceRef {
@@ -90,12 +100,13 @@ Item {
 
                     active: Config.dashboard.performance.showGpu && Gpu.type !== GpuType.None
 
-                    sourceComponent: HeroCard {
+                    sourceComponent: RingCard {
                         icon: "desktop_windows"
                         label: Tr.tr("GPU")
-                        subLabel: Gpu.name || (Gpu.detecting ? Tr.tr("Detecting GPU...") : Tr.trCtx("None", "GPU name"))
-                        usage: Gpu.percentage
-                        temperature: Gpu.temperature
+                        caption: root.shortName(Gpu.name) || (Gpu.detecting ? Tr.tr("Detecting GPU...") : Tr.trCtx("None", "GPU name"))
+                        value: Gpu.percentage
+                        detail: Units.formatSensorTemp(Gpu.temperature)
+                        alert: Gpu.temperature > 90
                         accent: Colours.palette.m3secondary
 
                         ServiceRef {
@@ -103,17 +114,36 @@ Item {
                         }
                     }
                 }
+
+                WrappedLoader {
+                    id: memoryCard
+
+                    active: Config.dashboard.performance.showMemory
+
+                    sourceComponent: RingCard {
+                        icon: "memory_alt"
+                        label: Tr.tr("Memory")
+                        caption: Units.formatKibUsage(Memory.used, Memory.total)
+                        value: Memory.percentage
+                        accent: Colours.palette.m3tertiary
+
+                        ServiceRef {
+                            service: Memory
+                        }
+                    }
+                }
             }
 
+            // Bottom row: storage bar and network
             RowLayout {
                 spacing: Tokens.spacing.medium
-                visible: storageCard.active || networkCard.active || memoryCard.active
+                visible: storageCard.active || networkCard.active
 
                 WrappedLoader {
                     id: storageCard
 
                     active: Config.dashboard.performance.showStorage
-                    sourceComponent: StorageCard {}
+                    sourceComponent: StorageBarCard {}
                 }
 
                 WrappedLoader {
@@ -121,13 +151,6 @@ Item {
 
                     active: Config.dashboard.performance.showNetwork
                     sourceComponent: NetworkCard {}
-                }
-
-                WrappedLoader {
-                    id: memoryCard
-
-                    active: Config.dashboard.performance.showMemory
-                    sourceComponent: MemoryCard {}
                 }
             }
         }
