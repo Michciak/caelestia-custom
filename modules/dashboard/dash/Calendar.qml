@@ -1,103 +1,117 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.components.controls
-import qs.components.effects
 import qs.services
 import qs.services as Services
 
-CustomMouseArea {
+// Dashboard card: this week as a row of days (with event dots) and the next
+// few upcoming events. Clicking a day or event opens the Calendar tab on that
+// day; clicking anywhere else opens it on today.
+Item {
     id: root
 
     required property ScreenState screenState
 
-    property date currentDate: screenState.dashboardDate
-    readonly property int currMonth: currentDate.getMonth()
-    readonly property int currYear: currentDate.getFullYear()
-    readonly property int nonAnimCurrMonth: screenState.dashboardDate.getMonth()
-    readonly property int nonAnimCurrYear: screenState.dashboardDate.getFullYear()
+    readonly property var locale: Qt.locale("en_GB")
+    property date now: new Date()
+    // Monday of the shown week
+    property date weekStart: mondayOf(new Date())
+    readonly property int upcomingCount: 3
+    readonly property var upcoming: {
+        const t = now.getTime();
+        return Services.Calendar.events.filter(e => e.end > t).slice(0, upcomingCount);
+    }
 
-    readonly property int animDirection: screenState.dashboardDate > currentDate ? -1 : 1
-    property real animTranslate
-    property real animOpacity: 1
+    function mondayOf(d: date): date {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+    }
 
-    function onWheel(event: WheelEvent): void {
-        if (event.angleDelta.y > 0)
-            screenState.dashboardDate = new Date(nonAnimCurrYear, nonAnimCurrMonth - 1, 1);
-        else if (event.angleDelta.y < 0)
-            screenState.dashboardDate = new Date(nonAnimCurrYear, nonAnimCurrMonth + 1, 1);
+    function sameDay(a: date, b: date): bool {
+        return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function openOn(day: date): void {
+        screenState.calendarSelected = day;
+        screenState.dashboardTabRequest = "calendar";
+    }
+
+    function dayLabel(d: date): string {
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today) / 86400000);
+        if (diff <= 0)
+            return Tr.tr("Today");
+        if (diff === 1)
+            return Tr.tr("Tomorrow");
+        return `${locale.dayName(d.getDay(), Locale.ShortFormat)} ${d.getDate()}`;
+    }
+
+    function timeLabel(ev: var): string {
+        if (ev.allDay)
+            return Tr.tr("All day");
+        const s = new Date(ev.start);
+        if (ev.start <= now.getTime())
+            return Tr.tr("Now");
+        return `${Services.Calendar.pad(s.getHours())}:${Services.Calendar.pad(s.getMinutes())}`;
     }
 
     anchors.left: parent.left
     anchors.right: parent.right
-    implicitHeight: inner.implicitHeight + inner.anchors.margins * 2
+    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
-    acceptedButtons: Qt.MiddleButton
-    onClicked: root.screenState.dashboardDate = new Date()
+    TextMetrics {
+        id: pillMetrics
 
-    Anim {
-        id: trOutAnim
-
-        running: false
-        target: root
-        property: "animTranslate"
-        to: root.Tokens.padding.extraLarge * root.animDirection
-        type: Anim.FastSpatial
+        text: Tr.tr("Tomorrow")
+        font: Tokens.font.label.medium
     }
 
-    Behavior on currentDate {
-        SequentialAnimation {
-            ParallelAnimation {
-                ScriptAction {
-                    script: Qt.callLater(() => trOutAnim.start())
-                }
-                Anim {
-                    target: root
-                    property: "animOpacity"
-                    to: 0
-                    type: Anim.FastEffects
-                }
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: {
+            const before = root.now;
+            root.now = new Date();
+            // Follow the current week across midnight if it was being shown
+            if (!root.sameDay(before, root.now) && root.sameDay(root.weekStart, root.mondayOf(before)))
+                root.weekStart = root.mondayOf(root.now);
+        }
+    }
+
+    // Background click: open the Calendar tab on today
+    StateLayer {
+        radius: Tokens.rounding.extraLarge
+        color: Colours.palette.m3onSurface
+        onClicked: root.openOn(new Date())
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        onWheel: event => {
+            if (Math.abs(event.angleDelta.x) >= Math.abs(event.angleDelta.y)) {
+                event.accepted = false;
+                return;
             }
-            ScriptAction {
-                script: {
-                    trOutAnim.complete();
-                    root.animTranslate = root.Tokens.padding.extraLarge * -root.animDirection;
-                }
-            }
-            PropertyAction {}
-            ParallelAnimation {
-                Anim {
-                    target: root
-                    property: "animTranslate"
-                    to: 0
-                    type: Anim.DefaultSpatial
-                }
-                Anim {
-                    target: root
-                    property: "animOpacity"
-                    to: 1
-                    type: Anim.DefaultEffects
-                }
-            }
+            root.weekStart = new Date(root.weekStart.getFullYear(), root.weekStart.getMonth(), root.weekStart.getDate() + (event.angleDelta.y > 0 ? -7 : 7));
         }
     }
 
     ColumnLayout {
-        id: inner
+        id: layout
 
         anchors.fill: parent
         anchors.margins: Tokens.padding.large
-        spacing: Tokens.spacing.extraSmall
+        spacing: Tokens.spacing.small
 
+        // Header: month of the shown week + week navigation
         RowLayout {
-            id: monthNavigationRow
-
             Layout.fillWidth: true
             spacing: Tokens.spacing.extraSmall
 
@@ -107,45 +121,32 @@ CustomMouseArea {
                 type: IconButton.Text
                 font: Tokens.font.icon.builders.small.weight(Font.Bold).build()
                 padding: Tokens.padding.small
-                onClicked: root.screenState.dashboardDate = new Date(root.nonAnimCurrYear, root.nonAnimCurrMonth - 1, 1)
+                onClicked: root.weekStart = new Date(root.weekStart.getFullYear(), root.weekStart.getMonth(), root.weekStart.getDate() - 7)
             }
 
-            Item {
+            StyledText {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-
-                implicitWidth: monthYearDisplay.implicitWidth + Tokens.padding.large * 2
-                implicitHeight: monthYearDisplay.implicitHeight + Tokens.padding.extraSmall * 2
-
-                StateLayer {
-                    color: Colours.palette.m3primary
-                    radius: pressed ? Tokens.rounding.small : height / 2
-                    disabled: {
-                        const now = new Date();
-                        return root.nonAnimCurrMonth === now.getMonth() && root.nonAnimCurrYear === now.getFullYear();
-                    }
-                    onClicked: root.screenState.dashboardDate = new Date()
-
-                    Behavior on radius {
-                        Anim {
-                            type: Anim.DefaultEffects
-                        }
-                    }
+                horizontalAlignment: Text.AlignHCenter
+                color: Colours.palette.m3primary
+                font: Tokens.font.title.builders.small.capitalisation(Font.Capitalize).build()
+                text: {
+                    const end = new Date(root.weekStart.getFullYear(), root.weekStart.getMonth(), root.weekStart.getDate() + 6);
+                    const m1 = root.locale.standaloneMonthName(root.weekStart.getMonth(), Locale.LongFormat);
+                    if (root.weekStart.getMonth() === end.getMonth())
+                        return `${m1} ${end.getFullYear()}`;
+                    const m2 = root.locale.standaloneMonthName(end.getMonth(), Locale.ShortFormat);
+                    return `${root.locale.standaloneMonthName(root.weekStart.getMonth(), Locale.ShortFormat)} – ${m2} ${end.getFullYear()}`;
                 }
+            }
 
-                StyledText {
-                    id: monthYearDisplay
-
-                    opacity: root.animOpacity
-                    transform: Translate {
-                        x: root.animTranslate
-                    }
-
-                    anchors.centerIn: parent
-                    text: grid.title
-                    color: Colours.palette.m3primary
-                    font: Tokens.font.title.builders.small.capitalisation(Font.Capitalize).build()
-                }
+            IconButton {
+                visible: !root.sameDay(root.weekStart, root.mondayOf(root.now))
+                isRound: true
+                icon: "today"
+                type: IconButton.Text
+                font: Tokens.font.icon.builders.small.build()
+                padding: Tokens.padding.small
+                onClicked: root.weekStart = root.mondayOf(root.now)
             }
 
             IconButton {
@@ -154,134 +155,178 @@ CustomMouseArea {
                 type: IconButton.Text
                 font: Tokens.font.icon.builders.small.weight(Font.Bold).build()
                 padding: Tokens.padding.small
-                onClicked: root.screenState.dashboardDate = new Date(root.nonAnimCurrYear, root.nonAnimCurrMonth + 1, 1)
+                onClicked: root.weekStart = new Date(root.weekStart.getFullYear(), root.weekStart.getMonth(), root.weekStart.getDate() + 7)
             }
         }
 
-        DayOfWeekRow {
-            id: daysRow
-
+        // Week strip
+        RowLayout {
             Layout.fillWidth: true
-            locale: grid.locale
+            spacing: Tokens.spacing.extraSmall
 
-            delegate: StyledText {
-                required property var model
+            Repeater {
+                model: 7
 
-                horizontalAlignment: Text.AlignHCenter
-                text: model.shortName
-                font: Tokens.font.body.builders.small.weight(Font.Medium).build()
-                color: (model.day === 0 || model.day === 6) ? Colours.palette.m3tertiary : Colours.palette.m3onSurface
-            }
-        }
+                Item {
+                    id: day
 
-        Item {
-            Layout.fillWidth: true
-            implicitHeight: grid.implicitHeight
+                    required property int index
+                    readonly property date date: new Date(root.weekStart.getFullYear(), root.weekStart.getMonth(), root.weekStart.getDate() + index)
+                    readonly property bool isToday: root.sameDay(date, root.now)
+                    readonly property bool weekend: index >= 5
+                    readonly property var dots: Services.Calendar.coloursOn(date, 3)
 
-            opacity: root.animOpacity
-            transform: Translate {
-                x: root.animTranslate
-            }
+                    Layout.fillWidth: true
+                    implicitHeight: dayCol.implicitHeight + Tokens.padding.small * 2
 
-            MonthGrid {
-                id: grid
-
-                month: root.currMonth
-                year: root.currYear
-
-                anchors.fill: parent
-
-                spacing: 3
-                locale: Qt.locale("en_GB") // English names, weeks start on Monday
-
-                // Clicking a day opens the Calendar tab on that day
-                onClicked: day => {
-                    root.screenState.calendarSelected = day;
-                    root.screenState.dashboardTabRequest = "calendar";
-                }
-
-                delegate: Item {
-                    id: dayItem
-
-                    required property var model
-
-                    implicitWidth: implicitHeight
-                    implicitHeight: text.implicitHeight + Tokens.padding.small
-
-                    StyledText {
-                        id: text
-
-                        anchors.centerIn: parent
-
-                        horizontalAlignment: Text.AlignHCenter
-                        text: grid.locale.toString(dayItem.model.day)
-                        color: {
-                            const dayOfWeek = dayItem.model.date.getDay();
-                            if (dayOfWeek === 0 || dayOfWeek === 6)
-                                return Colours.palette.m3tertiary;
-
-                            return Colours.palette.m3onSurfaceVariant;
-                        }
-                        opacity: dayItem.model.today || dayItem.model.month === grid.month ? 1 : 0.4
-                        font: Tokens.font.body.small
+                    StateLayer {
+                        radius: Tokens.rounding.large
+                        color: Colours.palette.m3onSurface
+                        onClicked: root.openOn(day.date)
                     }
 
-                    // Dots for days with calendar events (one per calendar, up to 3)
-                    Row {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.top: text.bottom
-                        anchors.topMargin: -1
-                        spacing: 2
-                        opacity: text.opacity
+                    ColumnLayout {
+                        id: dayCol
 
-                        Repeater {
-                            model: Services.Calendar.coloursOn(dayItem.model.date, 3)
+                        anchors.centerIn: parent
+                        spacing: Tokens.spacing.extraSmall
 
-                            StyledRect {
-                                required property string modelData
+                        StyledText {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: root.locale.dayName(day.date.getDay(), Locale.ShortFormat)
+                            color: day.weekend ? Colours.palette.m3tertiary : Colours.palette.m3onSurfaceVariant
+                            font: Tokens.font.body.builders.small.weight(Font.Medium).build()
+                        }
 
-                                implicitWidth: 4
-                                implicitHeight: 4
-                                radius: Tokens.rounding.full
-                                color: modelData
+                        Item {
+                            Layout.alignment: Qt.AlignHCenter
+                            implicitWidth: 34
+                            implicitHeight: 34
+
+                            MaterialShape {
+                                anchors.centerIn: parent
+                                visible: day.isToday
+                                implicitSize: 34
+                                shape: MaterialShape.Sunny
+                                color: Colours.palette.m3primary
+                            }
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                text: day.date.getDate()
+                                color: day.isToday ? Colours.palette.m3onPrimary : day.weekend ? Colours.palette.m3tertiary : Colours.palette.m3onSurface
+                                font: Tokens.font.body.builders.medium.weight(day.isToday ? Font.Bold : Font.Normal).build()
+                            }
+                        }
+
+                        Row {
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.preferredHeight: 4
+                            spacing: 2
+
+                            Repeater {
+                                model: day.dots
+
+                                StyledRect {
+                                    required property string modelData
+
+                                    implicitWidth: 4
+                                    implicitHeight: 4
+                                    radius: Tokens.rounding.full
+                                    color: modelData
+                                }
                             }
                         }
                     }
                 }
             }
+        }
 
-            MaterialShape {
-                id: todayIndicator
+        StyledText {
+            Layout.topMargin: Tokens.spacing.small
+            text: Tr.tr("Up next")
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.label.medium
+        }
 
-                readonly property Item todayItem: grid.contentItem.children.find(c => c.model.today) ?? null
-                property Item today
+        // Upcoming events (fixed number of rows so the card height stays stable)
+        Repeater {
+            model: root.upcomingCount
 
-                onTodayItemChanged: {
-                    if (todayItem)
-                        today = todayItem;
+            Item {
+                id: row
+
+                required property int index
+                readonly property var ev: root.upcoming[index] ?? null
+
+                Layout.fillWidth: true
+                implicitHeight: 40
+
+                StyledText {
+                    visible: row.index === 0 && !row.ev
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Services.Calendar.loaded ? Tr.tr("Nothing coming up") : Tr.tr("Loading…")
+                    color: Colours.palette.m3outline
+                    font: Tokens.font.body.small
                 }
 
-                x: today ? today.x + (today.width - implicitWidth) / 2 : 0
-                y: today ? today.y - Tokens.padding.extraSmall - 1 : 0
+                StyledRect {
+                    anchors.fill: parent
+                    visible: row.ev !== null
+                    radius: Tokens.rounding.medium
+                    color: Colours.tPalette.m3surfaceContainerHigh
 
-                implicitSize: today ? Math.max(today.implicitWidth, today.implicitHeight) + Tokens.padding.extraSmall * 2 : 0
-                shape: MaterialShape.Sunny
+                    StateLayer {
+                        radius: parent.radius
+                        color: Colours.palette.m3onSurface
+                        onClicked: root.openOn(new Date(row.ev.start))
+                    }
 
-                clip: true
-                color: Colours.palette.m3primary
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Tokens.padding.small
+                        anchors.rightMargin: Tokens.padding.medium
+                        spacing: Tokens.spacing.small
 
-                opacity: todayItem ? 1 : 0
+                        // Date pill
+                        StyledRect {
+                            // Same width for every pill so the titles line up
+                            implicitWidth: Math.max(pillMetrics.width, pill.implicitWidth) + Tokens.padding.medium * 2
+                            implicitHeight: pill.implicitHeight + Tokens.padding.extraSmall * 2
+                            radius: Tokens.rounding.full
+                            color: row.ev && root.dayLabel(new Date(row.ev.start)) === Tr.tr("Today") ? Colours.palette.m3primaryContainer : Colours.palette.m3secondaryContainer
 
-                Colouriser {
-                    x: -todayIndicator.x
-                    y: -todayIndicator.y
+                            StyledText {
+                                id: pill
 
-                    implicitWidth: grid.width
-                    implicitHeight: grid.height
+                                anchors.centerIn: parent
+                                text: row.ev ? root.dayLabel(new Date(row.ev.start)) : ""
+                                color: row.ev && root.dayLabel(new Date(row.ev.start)) === Tr.tr("Today") ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSecondaryContainer
+                                font: Tokens.font.label.medium
+                            }
+                        }
 
-                    source: grid
-                    sourceColor: Colours.palette.m3onSurface
-                    colorizationColor: Colours.palette.m3onPrimary
+                        StyledRect {
+                            implicitWidth: 3
+                            Layout.preferredHeight: 20
+                            radius: Tokens.rounding.full
+                            color: row.ev?.colour ?? "transparent"
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: row.ev?.title ?? ""
+                            elide: Text.ElideRight
+                            color: Colours.palette.m3onSurface
+                            font: Tokens.font.body.small
+                        }
+
+                        StyledText {
+                            text: row.ev ? root.timeLabel(row.ev) : ""
+                            color: Colours.palette.m3onSurfaceVariant
+                            font: Tokens.font.body.small
+                        }
+                    }
                 }
             }
         }
