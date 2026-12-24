@@ -6,7 +6,7 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Compact weather tab: a row of small cards (city, now, stats) above 7 forecast tiles.
+// Compact weather tab: location + sun, now + feels like, humidity + wind, then 7 forecast tiles.
 Item {
     id: root
 
@@ -20,18 +20,21 @@ Item {
         anchors.fill: parent
         spacing: Tokens.spacing.medium
 
-        // ---------- Current conditions: each piece in its own card ----------
-        RowLayout {
+        // ---------- Current conditions: location + sun | now + feels like / humidity + wind ----------
+        GridLayout {
             Layout.fillWidth: true
-            spacing: Tokens.spacing.small
+            columns: 2
+            rowSpacing: Tokens.spacing.small
+            columnSpacing: Tokens.spacing.small
 
-            // City and date
+            // Location with sunrise/sunset below it (spans both rows)
             Card {
-                Layout.preferredWidth: 120
-                implicitHeight: cityCol.implicitHeight + Tokens.padding.medium * 2
+                Layout.rowSpan: 2
+                Layout.preferredWidth: placeCol.implicitWidth + Tokens.padding.large + Tokens.padding.medium
+                implicitHeight: placeCol.implicitHeight + Tokens.padding.medium * 2
 
                 ColumnLayout {
-                    id: cityCol
+                    id: placeCol
 
                     anchors.fill: parent
                     anchors.margins: Tokens.padding.medium
@@ -42,30 +45,55 @@ Item {
                         Layout.fillWidth: true
                         text: Weather.city || Tr.tr("Loading...")
                         elide: Text.ElideRight
-                        font: Tokens.font.body.builders.large.weight(Font.DemiBold).build()
+                        font: Tokens.font.title.builders.small.weight(Font.DemiBold).build()
                         color: Colours.palette.m3onSurface
                     }
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Tr.formatDateTime(new Date(), "ddd, MMM d")
+                        text: Tr.formatDateTime(new Date(), "dddd, MMMM d")
                         elide: Text.ElideRight
                         font: Tokens.font.body.small
                         color: Colours.palette.m3onSurfaceVariant
                     }
+
+                    Item {
+                        Layout.fillHeight: true
+                        implicitHeight: Tokens.spacing.small
+                    }
+
+                    RowLayout {
+                        spacing: Tokens.spacing.large
+
+                        StatContent {
+                            icon: "wb_twilight"
+                            label: Tr.tr("Sunrise")
+                            value: Weather.sunrise
+                            colour: Colours.palette.m3tertiary
+                        }
+
+                        StatContent {
+                            icon: "bedtime"
+                            label: Tr.tr("Sunset")
+                            value: Weather.sunset
+                            colour: Colours.palette.m3tertiary
+                        }
+                    }
                 }
             }
 
-            // Current temperature
+            // Current temperature | feels like
             Card {
-                Layout.preferredWidth: 125
+                Layout.fillWidth: true
                 implicitHeight: nowRow.implicitHeight + Tokens.padding.medium * 2
 
                 RowLayout {
                     id: nowRow
 
-                    anchors.centerIn: parent
-                    spacing: Tokens.spacing.small
+                    anchors.fill: parent
+                    anchors.margins: Tokens.padding.medium
+                    anchors.leftMargin: Tokens.padding.large
+                    spacing: Tokens.spacing.medium
 
                     MaterialIcon {
                         text: Weather.icon
@@ -75,6 +103,7 @@ Item {
                     }
 
                     ColumnLayout {
+                        Layout.fillWidth: true
                         spacing: 0
 
                         StyledText {
@@ -84,37 +113,57 @@ Item {
                         }
 
                         StyledText {
+                            Layout.fillWidth: true
                             text: Weather.description
+                            elide: Text.ElideRight
                             font: Tokens.font.label.small
                             color: Colours.palette.m3onSurfaceVariant
                         }
                     }
+
+                    Divider {}
+
+                    StatContent {
+                        Layout.preferredWidth: 110
+                        icon: "thermostat"
+                        label: Tr.trCtx("Feels like", "apparent temperature")
+                        value: Weather.feelsLike
+                        colour: Colours.palette.m3primary
+                    }
                 }
             }
 
-            Stat {
-                icon: "water_drop"
-                label: Tr.tr("Humidity")
-                value: Strings.percent(Weather.humidity)
-                colour: Colours.palette.m3secondary
-            }
-            Stat {
-                icon: "thermostat"
-                label: Tr.trCtx("Feels like", "apparent temperature")
-                value: Weather.feelsLike
-                colour: Colours.palette.m3primary
-            }
-            Stat {
-                icon: "air"
-                label: Tr.tr("Wind")
-                value: Weather.windSpeed ? Tr.tr("%1 km/h").arg(Weather.windSpeed) : "--"
-                colour: Colours.palette.m3tertiary
-            }
-            Stat {
-                icon: "wb_twilight"
-                label: Tr.tr("Sun")
-                value: `${Weather.sunrise}–${Weather.sunset}`
-                colour: Colours.palette.m3tertiary
+            // Humidity | wind
+            Card {
+                Layout.fillWidth: true
+                implicitHeight: airRow.implicitHeight + Tokens.padding.medium * 2
+
+                RowLayout {
+                    id: airRow
+
+                    anchors.fill: parent
+                    anchors.margins: Tokens.padding.medium
+                    anchors.leftMargin: Tokens.padding.large
+                    spacing: Tokens.spacing.medium
+
+                    StatContent {
+                        Layout.fillWidth: true
+                        icon: "water_drop"
+                        label: Tr.tr("Humidity")
+                        value: Strings.percent(Weather.humidity)
+                        colour: Colours.palette.m3secondary
+                    }
+
+                    Divider {}
+
+                    StatContent {
+                        Layout.preferredWidth: 110
+                        icon: "air"
+                        label: Tr.tr("Wind")
+                        value: Weather.windSpeed ? Tr.tr("%1 km/h").arg(Weather.windSpeed) : "--"
+                        colour: Colours.palette.m3tertiary
+                    }
+                }
             }
         }
 
@@ -189,7 +238,16 @@ Item {
         color: Colours.tPalette.m3surfaceContainer
     }
 
-    component Stat: StyledRect {
+    component Divider: StyledRect {
+        Layout.fillHeight: true
+        Layout.topMargin: Tokens.padding.extraSmall
+        Layout.bottomMargin: Tokens.padding.extraSmall
+        implicitWidth: 1
+        color: Colours.palette.m3outlineVariant
+    }
+
+    // Icon with a label above its value; no background (sits inside a Card)
+    component StatContent: RowLayout {
         id: stat
 
         property string icon
@@ -197,44 +255,30 @@ Item {
         property string value
         property color colour
 
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        implicitWidth: statRow.implicitWidth + Tokens.padding.small * 2
-        implicitHeight: statRow.implicitHeight + Tokens.padding.medium * 2
-        radius: Tokens.rounding.large
-        color: Colours.tPalette.m3surfaceContainer
+        spacing: Tokens.spacing.small
 
-        RowLayout {
-            id: statRow
+        MaterialIcon {
+            text: stat.icon
+            color: stat.colour
+            fontStyle: Tokens.font.icon.medium
+        }
 
-            anchors.fill: parent
-            anchors.leftMargin: Tokens.padding.small
-            anchors.rightMargin: Tokens.padding.small
-            spacing: Tokens.spacing.extraSmall
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
 
-            MaterialIcon {
-                text: stat.icon
-                color: stat.colour
-                fontStyle: Tokens.font.icon.medium
+            StyledText {
+                text: stat.label
+                font: Tokens.font.label.small
+                color: Colours.palette.m3onSurfaceVariant
             }
 
-            ColumnLayout {
+            StyledText {
                 Layout.fillWidth: true
-                spacing: 0
-
-                StyledText {
-                    text: stat.label
-                    font: Tokens.font.label.small
-                    color: Colours.palette.m3onSurfaceVariant
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: stat.value
-                    elide: Text.ElideRight
-                    font: Tokens.font.body.builders.small.weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onSurface
-                }
+                text: stat.value
+                elide: Text.ElideRight
+                font: Tokens.font.body.builders.small.weight(Font.DemiBold).build()
+                color: Colours.palette.m3onSurface
             }
         }
     }
