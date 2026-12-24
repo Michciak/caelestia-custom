@@ -62,7 +62,7 @@ Item {
 
     anchors.left: parent.left
     anchors.right: parent.right
-    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
+    implicitHeight: layout.implicitHeight + Tokens.padding.medium * 2
 
     TextMetrics {
         id: pillMetrics
@@ -107,8 +107,10 @@ Item {
         id: layout
 
         anchors.fill: parent
-        anchors.margins: Tokens.padding.large
-        spacing: Tokens.spacing.small
+        anchors.margins: Tokens.padding.medium
+        anchors.leftMargin: Tokens.padding.large
+        anchors.rightMargin: Tokens.padding.large
+        spacing: Tokens.spacing.extraSmall
 
         // Header: month of the shown week + week navigation
         RowLayout {
@@ -177,7 +179,7 @@ Item {
                     readonly property var dots: Services.Calendar.coloursOn(date, 3)
 
                     Layout.fillWidth: true
-                    implicitHeight: dayCol.implicitHeight + Tokens.padding.small * 2
+                    implicitHeight: dayCol.implicitHeight + Tokens.padding.extraSmall * 2
 
                     StateLayer {
                         radius: Tokens.rounding.large
@@ -189,7 +191,7 @@ Item {
                         id: dayCol
 
                         anchors.centerIn: parent
-                        spacing: Tokens.spacing.extraSmall
+                        spacing: 0
 
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
@@ -200,13 +202,13 @@ Item {
 
                         Item {
                             Layout.alignment: Qt.AlignHCenter
-                            implicitWidth: 34
-                            implicitHeight: 34
+                            implicitWidth: 30
+                            implicitHeight: 30
 
                             MaterialShape {
                                 anchors.centerIn: parent
                                 visible: day.isToday
-                                implicitSize: 34
+                                implicitSize: 30
                                 shape: MaterialShape.Sunny
                                 color: Colours.palette.m3primary
                             }
@@ -242,13 +244,6 @@ Item {
             }
         }
 
-        StyledText {
-            Layout.topMargin: Tokens.spacing.small
-            text: Tr.tr("Up next")
-            color: Colours.palette.m3onSurfaceVariant
-            font: Tokens.font.label.medium
-        }
-
         // Upcoming events (fixed number of rows so the card height stays stable)
         Repeater {
             model: root.upcomingCount
@@ -260,7 +255,7 @@ Item {
                 readonly property var ev: root.upcoming[index] ?? null
 
                 Layout.fillWidth: true
-                implicitHeight: 40
+                implicitHeight: 32
 
                 StyledText {
                     visible: row.index === 0 && !row.ev
@@ -308,7 +303,7 @@ Item {
 
                         StyledRect {
                             implicitWidth: 3
-                            Layout.preferredHeight: 20
+                            Layout.preferredHeight: 16
                             radius: Tokens.rounding.full
                             color: row.ev?.colour ?? "transparent"
                         }
