@@ -6,7 +6,7 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Compact weather tab: current conditions on the left, 7-day forecast list on the right.
+// Compact weather tab: one wide current-conditions card above a row of 7 forecast tiles.
 Item {
     id: root
 
@@ -14,28 +14,30 @@ Item {
     implicitHeight: layout.implicitHeight
     Component.onCompleted: Weather.reload()
 
-    RowLayout {
+    ColumnLayout {
         id: layout
 
         anchors.fill: parent
-        spacing: Tokens.spacing.large
+        spacing: Tokens.spacing.medium
 
-        // ---------- Current conditions ----------
+        // ---------- Current conditions: city | temperature | stats ----------
         StyledRect {
-            Layout.fillHeight: true
-            Layout.preferredWidth: 340
+            Layout.fillWidth: true
+            implicitWidth: current.implicitWidth + Tokens.padding.large * 2
             implicitHeight: current.implicitHeight + Tokens.padding.large * 2
             radius: Tokens.rounding.large
             color: Colours.tPalette.m3surfaceContainer
 
-            ColumnLayout {
+            RowLayout {
                 id: current
 
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.large
-                spacing: Tokens.spacing.small
+                spacing: Tokens.spacing.large
 
                 ColumnLayout {
+                    Layout.alignment: Qt.AlignTop
+                    Layout.preferredWidth: 150
                     spacing: 0
 
                     StyledText {
@@ -47,23 +49,26 @@ Item {
                     }
 
                     StyledText {
+                        Layout.fillWidth: true
                         text: Tr.formatDateTime(new Date(), "dddd, MMMM d")
+                        wrapMode: Text.WordWrap
                         font: Tokens.font.body.small
                         color: Colours.palette.m3onSurfaceVariant
                     }
                 }
 
-                Item {
-                    Layout.fillHeight: true
-                }
-
                 RowLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: Tokens.spacing.large
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignCenter
+                    spacing: Tokens.spacing.medium
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
 
                     MaterialIcon {
                         text: Weather.icon
-                        fontStyle: Tokens.font.icon.builders.extraLarge.scale(2).build()
+                        fontStyle: Tokens.font.icon.builders.extraLarge.scale(1.6).build()
                         color: Colours.palette.m3secondary
                         animate: true
                     }
@@ -73,25 +78,25 @@ Item {
 
                         StyledText {
                             text: Weather.temp
-                            font: Tokens.font.body.builders.large.size(44).weight(Font.Medium).build()
+                            font: Tokens.font.body.builders.large.size(38).weight(Font.Medium).build()
                             color: Colours.palette.m3primary
                         }
 
                         StyledText {
                             Layout.leftMargin: Tokens.padding.extraSmall
                             text: Weather.description
-                            font: Tokens.font.body.medium
+                            font: Tokens.font.body.small
                             color: Colours.palette.m3onSurfaceVariant
                         }
                     }
-                }
 
-                Item {
-                    Layout.fillHeight: true
+                    Item {
+                        Layout.fillWidth: true
+                    }
                 }
 
                 GridLayout {
-                    Layout.fillWidth: true
+                    Layout.preferredWidth: 320
                     columns: 2
                     rowSpacing: Tokens.spacing.small
                     columnSpacing: Tokens.spacing.small
@@ -124,74 +129,57 @@ Item {
             }
         }
 
-        // ---------- 7-day forecast ----------
-        StyledRect {
-            Layout.fillHeight: true
-            Layout.preferredWidth: 300
-            implicitHeight: forecast.implicitHeight + Tokens.padding.large * 2
-            radius: Tokens.rounding.large
-            color: Colours.tPalette.m3surfaceContainer
+        // ---------- 7-day forecast tiles ----------
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
 
-            ColumnLayout {
-                id: forecast
+            Repeater {
+                model: Weather.forecast
 
-                anchors.fill: parent
-                anchors.margins: Tokens.padding.large
-                spacing: 0
+                StyledRect {
+                    id: day
 
-                StyledText {
-                    Layout.bottomMargin: Tokens.spacing.small
-                    text: Tr.tr("7-day forecast")
-                    font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
-                    color: Colours.palette.m3onSurface
-                }
+                    required property int index
+                    required property var modelData
 
-                StyledText {
-                    visible: forecastRepeater.count === 0
-                    text: Tr.tr("Loading...")
-                    font: Tokens.font.body.small
-                    color: Colours.palette.m3outline
-                }
+                    Layout.fillWidth: true
+                    implicitWidth: 92
+                    implicitHeight: dayCol.implicitHeight + Tokens.padding.medium * 2
+                    radius: Tokens.rounding.large
+                    color: Colours.tPalette.m3surfaceContainer
 
-                Repeater {
-                    id: forecastRepeater
+                    ColumnLayout {
+                        id: dayCol
 
-                    model: Weather.forecast
-
-                    RowLayout {
-                        id: day
-
-                        required property int index
-                        required property var modelData
-
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: Tokens.spacing.medium
+                        anchors.centerIn: parent
+                        spacing: Tokens.spacing.extraSmall
 
                         StyledText {
-                            Layout.preferredWidth: 52
+                            Layout.alignment: Qt.AlignHCenter
                             text: day.index === 0 ? Tr.trCtx("Today", "forecast column") : Tr.formatDateTime(new Date(day.modelData.date), "ddd")
-                            font: Tokens.font.body.builders.small.weight(Font.DemiBold).build()
-                            color: day.index === 0 ? Colours.palette.m3primary : Colours.palette.m3onSurface
+                            font: Tokens.font.body.builders.medium.weight(Font.DemiBold).build()
+                            color: Colours.palette.m3primary
                         }
 
                         StyledText {
-                            Layout.fillWidth: true
+                            Layout.topMargin: -Tokens.spacing.extraSmall
+                            Layout.alignment: Qt.AlignHCenter
                             text: Tr.formatDateTime(new Date(day.modelData.date), "MMM d")
                             font: Tokens.font.body.small
-                            color: Colours.palette.m3onSurfaceVariant
                             opacity: 0.7
+                            color: Colours.palette.m3onSurfaceVariant
                         }
 
                         MaterialIcon {
+                            Layout.alignment: Qt.AlignHCenter
                             text: day.modelData.icon
-                            fontStyle: Tokens.font.icon.medium
+                            fontStyle: Tokens.font.icon.large
                             color: Colours.palette.m3secondary
                         }
 
                         StyledText {
-                            Layout.preferredWidth: 72
-                            horizontalAlignment: Text.AlignRight
+                            Layout.alignment: Qt.AlignHCenter
                             text: {
                                 const min = Weather.formatTemp(day.modelData.minTempC, true);
                                 const max = Weather.formatTemp(day.modelData.maxTempC, true);
