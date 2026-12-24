@@ -41,6 +41,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.large
                 large: true
+                trimRows: true
                 onDayClicked: day => root.screenState.calendarSelected = day
 
                 // MonthView changes its own month/selection, so push updates instead of binding
