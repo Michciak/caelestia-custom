@@ -20,6 +20,7 @@ Item {
 
         anchors.fill: parent
         interactive: false
+        trimRows: true
     }
 
     StateLayer {

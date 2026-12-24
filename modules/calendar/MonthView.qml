@@ -21,6 +21,15 @@ ColumnLayout {
     property date selected: new Date()
     property bool large: false
     property bool interactive: true
+    // Hide trailing rows that only contain next month's days (the grid always has 6)
+    property bool trimRows: false
+    // Rows the shown month actually needs (weeks start on Monday)
+    readonly property int neededRows: {
+        const first = new Date(month.getFullYear(), month.getMonth(), 1);
+        const offset = (first.getDay() + 6) % 7;
+        const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        return Math.ceil((offset + days) / 7);
+    }
 
     // "days" | "months" | "years"
     property string mode: "days"
@@ -182,7 +191,8 @@ ColumnLayout {
 
         Layout.fillWidth: true
         implicitWidth: root.cellSize * 7 + grid.spacing * 6
-        implicitHeight: grid.implicitHeight
+        implicitHeight: root.trimRows && root.mode === "days" ? root.neededRows * root.cellSize + (root.neededRows - 1) * grid.spacing : grid.implicitHeight
+        clip: root.trimRows
 
         // Vertical scroll only (horizontal is left to the dashboard's tab swipe),
         // accumulated so a touchpad needs a deliberate movement per step.
@@ -246,7 +256,10 @@ ColumnLayout {
             MonthGrid {
                 id: grid
 
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: implicitHeight
                 month: root.month.getMonth()
                 year: root.month.getFullYear()
                 locale: root.locale
