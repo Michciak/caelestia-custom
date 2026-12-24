@@ -78,10 +78,11 @@ StyledRect {
                 }
             }
 
-            // Sparkline graph
+            // Sparkline graph (about half the card height, centred beside the stats)
             Item {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.preferredHeight: 64
+                Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: 1
 
                 SparklineItem {
