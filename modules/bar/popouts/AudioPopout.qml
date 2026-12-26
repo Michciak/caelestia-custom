@@ -8,6 +8,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.components.controls
+import qs.components.widgets
 import qs.services
 
 Item {
@@ -42,16 +43,34 @@ Item {
         Repeater {
             model: Audio.sinks
 
-            StyledRadioButton {
+            RowLayout {
                 id: control
 
                 required property PwNode modelData
+                readonly property bool isOutput: Audio.sink?.id === modelData.id
 
                 Layout.fillWidth: true
-                ButtonGroup.group: sinks
-                checked: Audio.sink?.id === modelData.id
-                onClicked: Audio.setAudioSink(modelData)
-                text: modelData.description
+                spacing: Tokens.spacing.extraSmall
+
+                StyledRadioButton {
+                    Layout.fillWidth: true
+                    ButtonGroup.group: sinks
+                    checked: control.isOutput
+                    onClicked: Audio.setAudioSink(control.modelData)
+                    text: control.modelData.description
+                }
+
+                // Also play here, alongside the output (services/AudioMirror.qml)
+                IconButton {
+                    visible: !control.isOutput
+                    icon: "speaker_group"
+                    type: IconButton.Tonal
+                    isRound: true
+                    isToggle: true
+                    font: Tokens.font.icon.small
+                    checked: AudioMirror.isMirrored(control.modelData)
+                    onClicked: AudioMirror.toggle(control.modelData)
+                }
             }
         }
 
@@ -99,6 +118,21 @@ Item {
 
                 value: Audio.volume
                 onInteraction: value => Audio.setVolume(value)
+            }
+        }
+
+        StyledText {
+            Layout.topMargin: Tokens.spacing.medium
+            visible: Audio.playbackStreams.length > 0
+            text: Tr.tr("App volumes")
+            font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+        }
+
+        Repeater {
+            model: Audio.playbackStreams
+
+            AppVolumeRow {
+                Layout.fillWidth: true
             }
         }
 

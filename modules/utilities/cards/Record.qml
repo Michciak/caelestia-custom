@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Caelestia.Components
+import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
@@ -10,52 +10,282 @@ import qs.components.controls
 import qs.components.misc
 import qs.services
 
+// Screenshots and recordings. Folded, two tiles that start any capture in one click. Clicking a tile itself opens
+// it into a viewfinder with every option; while recording, the time and the controls take the place of either.
 StyledRect {
     id: root
 
     required property var props
     required property ScreenState screenState
-    readonly property real nonAnimHeight: btnLayout.implicitHeight + listOrControls.implicitHeight + layout.spacing + layout.anchors.margins * 2
 
-    implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
+    readonly property bool recording: Recorder.running
+    readonly property bool expanded: props.openCard === "capture" && !recording
+    readonly property bool video: props.captureMode === "video"
+    readonly property real nonAnimHeight: (recording ? controls : expanded ? open : tiles).implicitHeight + (expanded ? Tokens.padding.large : Tokens.padding.small) * 2
+
+    function take(mode: string, target: string, geometry: string): void {
+        // Out of the picture first, capture.sh waits for it
+        screenState.utilities = false;
+        screenState.sidebar = false;
+        Capture.take(mode, target, geometry);
+    }
+
+    function unfold(mode: string): void {
+        props.captureMode = mode;
+        props.openCard = "capture";
+    }
+
+    implicitHeight: nonAnimHeight
 
     radius: Tokens.rounding.large
     color: Colours.tPalette.m3surfaceContainer
+    clip: true
 
     Ref {
         service: Recorder
     }
 
-    ColumnLayout {
-        id: layout
+    // ---- Folded
+    Face {
+        id: tiles
 
-        anchors.fill: parent
-        anchors.margins: Tokens.padding.large
-        spacing: Tokens.spacing.medium
+        shown: !root.recording && !root.expanded
 
         RowLayout {
-            id: btnLayout
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
 
+            Tile {
+                mode: "photo"
+                icon: "photo_camera"
+                title: Tr.tr("Screenshot")
+                tileColour: Colours.palette.m3primaryContainer
+                onTileColour: Colours.palette.m3onPrimaryContainer
+            }
+
+            Tile {
+                mode: "video"
+                icon: "videocam"
+                title: Tr.tr("Record")
+                tileColour: Colours.palette.m3secondaryContainer
+                onTileColour: Colours.palette.m3onSecondaryContainer
+            }
+        }
+    }
+
+    // ---- Open
+    Face {
+        id: open
+
+        property bool showList
+
+        shown: root.expanded
+        margin: Tokens.padding.large
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
+
+            Segments {
+                Layout.fillWidth: true
+                current: root.props.captureMode
+                options: [
+                    {
+                        value: "photo",
+                        icon: "photo_camera",
+                        text: Tr.tr("Screenshot")
+                    },
+                    {
+                        value: "video",
+                        icon: "videocam",
+                        text: Tr.tr("Record")
+                    }
+                ]
+                onPicked: value => root.props.captureMode = value
+            }
+
+            IconButton {
+                icon: "unfold_less"
+                type: IconButton.Text
+                isRound: true
+                onClicked: root.props.openCard = ""
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: finder.implicitHeight
+
+            Viewfinder {
+                id: finder
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                visible: !open.showList
+                screenState: root.screenState
+                target: Capture.options.target
+            }
+
+            Loader {
+                anchors.fill: parent
+                active: open.showList && root.expanded
+
+                sourceComponent: RecordingList {
+                    props: root.props
+                    screenState: root.screenState
+                    videos: root.video
+                }
+            }
+        }
+
+        Segments {
+            Layout.fillWidth: true
+            current: Capture.options.target
+            options: [
+                {
+                    value: "screen",
+                    icon: "monitor",
+                    text: Tr.tr("Screen")
+                },
+                {
+                    value: "window",
+                    icon: "web_asset",
+                    text: Tr.tr("Window")
+                },
+                {
+                    value: "region",
+                    icon: "screenshot_region",
+                    text: Tr.tr("Region")
+                }
+            ]
+            onPicked: value => {
+                Capture.options.target = value;
+                finder.chosen = null;
+                open.showList = false;
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.extraSmall
+
+            Option {
+                key: "pointer"
+                icon: "arrow_selector_tool"
+                text: Tr.tr("Pointer")
+            }
+
+            Option {
+                visible: !root.video
+                key: "delay"
+                icon: "timer_3"
+                text: Tr.tr("Wait 3 s")
+            }
+
+            Option {
+                visible: !root.video
+                key: "edit"
+                icon: "edit"
+                text: Tr.tr("Edit")
+            }
+
+            Option {
+                visible: root.video
+                key: "sound"
+                icon: "volume_up"
+                text: Tr.tr("Sound")
+            }
+
+            Option {
+                visible: root.video
+                key: "mic"
+                icon: "mic"
+                text: Tr.tr("Mic")
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: shutter.implicitHeight
+
+            // The shutter
+            StyledRect {
+                id: shutter
+
+                anchors.centerIn: parent
+                implicitWidth: implicitHeight
+                implicitHeight: Tokens.font.icon.large.pointSize * 3
+                radius: Tokens.rounding.full
+                color: "transparent"
+                border.width: 3
+                border.color: Colours.palette.m3onSurface
+
+                StyledRect {
+                    anchors.centerIn: parent
+                    implicitWidth: implicitHeight
+                    implicitHeight: parent.height - 12
+                    radius: Tokens.rounding.full
+                    scale: press.pressed ? 0.88 : 1
+                    color: root.video ? Colours.palette.m3error : Colours.palette.m3onSurface
+
+                    StateLayer {
+                        id: press
+
+                        color: root.video ? Colours.palette.m3onError : Colours.palette.m3surface
+                        onClicked: root.take(root.props.captureMode, Capture.options.target, finder.geometry)
+                    }
+
+                    Behavior on scale {
+                        Anim {
+                            type: Anim.FastSpatial
+                        }
+                    }
+                }
+            }
+
+            IconButton {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                icon: open.showList ? "close" : root.video ? "video_library" : "photo_library"
+                type: IconButton.Tonal
+                isRound: true
+                onClicked: open.showList = !open.showList
+            }
+        }
+    }
+
+    // ---- Recording
+    Face {
+        id: controls
+
+        shown: root.recording
+
+        RowLayout {
+            Layout.fillWidth: true
             spacing: Tokens.spacing.medium
 
             StyledRect {
+                id: dot
+
+                Layout.leftMargin: Tokens.padding.small
                 implicitWidth: implicitHeight
-                implicitHeight: {
-                    const h = icon.implicitHeight + Tokens.padding.small * 2;
-                    return h - (h % 2);
-                }
-
+                implicitHeight: Tokens.font.body.medium.pointSize
                 radius: Tokens.rounding.full
-                color: Recorder.running ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
+                color: Recorder.paused ? Colours.palette.m3outline : Colours.palette.m3error
 
-                MaterialIcon {
-                    id: icon
+                SequentialAnimation on opacity {
+                    running: root.recording && !Recorder.paused
+                    alwaysRunToEnd: true
+                    loops: Animation.Infinite
 
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 1
-                    text: "screen_record"
-                    color: Recorder.running ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
-                    fontStyle: Tokens.font.icon.large
+                    Anim {
+                        to: 0.2
+                        duration: Tokens.anim.durations.extraLarge
+                    }
+                    Anim {
+                        to: 1
+                        duration: Tokens.anim.durations.extraLarge
+                    }
                 }
             }
 
@@ -65,234 +295,193 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("Screen recorder")
-                    font: Tokens.font.body.medium
-                    elide: Text.ElideRight
+                    text: {
+                        const pad = n => Math.floor(n).toString().padStart(2, "0");
+                        const s = Recorder.elapsed;
+                        return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(s % 3600 / 60)}:${pad(s % 60)}` : `${pad(s / 60)}:${pad(s % 60)}`;
+                    }
+                    font: Tokens.font.title.medium
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Recorder.paused ? Tr.trCtx("Paused", "recorder state") : Recorder.running ? Tr.trCtx("Running...", "recorder state") : Tr.trCtx("Ready", "recorder state")
+                    text: Recorder.paused ? Tr.trCtx("Paused", "recorder state") : Tr.trCtx("Recording", "recorder state")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
-                    elide: Text.ElideRight
                     animate: true
                 }
             }
 
-            SplitButton {
-                disabled: Recorder.running
+            IconButton {
+                icon: Recorder.paused ? "play_arrow" : "pause"
+                type: IconButton.Tonal
+                isRound: true
+                label.animate: true
+                onClicked: Recorder.togglePause()
+            }
 
-                active: menuItems.find(m => root.props.recordingMode === m.icon + m.text) ?? menuItems[0]
-                menu.onItemSelected: item => root.props.recordingMode = item.icon + item.text
-
-                menuItems: [
-                    MenuItem {
-                        icon: "fullscreen"
-                        text: Tr.tr("Record fullscreen")
-                        activeText: Tr.trCtx("Fullscreen", "recording mode")
-                        onClicked: Recorder.start()
-                    },
-                    MenuItem {
-                        icon: "screenshot_region"
-                        text: Tr.tr("Record region")
-                        activeText: Tr.trCtx("Region", "recording mode")
-                        onClicked: Recorder.start(["-r"])
-                    },
-                    MenuItem {
-                        icon: "select_to_speak"
-                        text: Tr.tr("Record fullscreen with sound")
-                        activeText: Tr.trCtx("Fullscreen", "recording mode")
-                        onClicked: Recorder.start(["-s"])
-                    },
-                    MenuItem {
-                        icon: "volume_up"
-                        text: Tr.tr("Record region with sound")
-                        activeText: Tr.trCtx("Region", "recording mode")
-                        onClicked: Recorder.start(["-sr"])
-                    }
-                ]
+            IconButton {
+                icon: "stop"
+                isRound: true
+                inactiveColour: Colours.palette.m3error
+                inactiveOnColour: Colours.palette.m3onError
+                onClicked: Recorder.stop()
             }
         }
+    }
 
-        Loader {
-            id: listOrControls
+    Behavior on implicitHeight {
+        Anim {}
+    }
 
-            property bool running: Recorder.running
+    // One of the card's three looks, faded between
+    component Face: ColumnLayout {
+        required property bool shown
+        property real margin: Tokens.padding.small
 
-            asynchronous: true
-            Layout.fillWidth: true
-            Layout.preferredHeight: implicitHeight
-            sourceComponent: running ? recordingControls : recordingList
-            clip: Layout.preferredHeight < implicitHeight
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: margin
+        spacing: Tokens.spacing.medium
+        enabled: shown
+        opacity: shown ? 1 : 0
+        visible: opacity > 0
 
-            Behavior on Layout.preferredHeight {
-                id: locHeightAnim
-
-                enabled: false
-
-                Anim {}
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
             }
+        }
+    }
 
-            Behavior on running {
-                SequentialAnimation {
-                    Anim {
-                        target: listOrControls
-                        property: "opacity"
-                        to: 0
-                        type: Anim.DefaultEffects
-                    }
-                    PropertyAction {
-                        target: locHeightAnim
-                        property: "enabled"
-                        value: true
-                    }
-                    PropertyAction {}
-                    ParallelAnimation {
-                        SequentialAnimation {
-                            PauseAnimation {
-                                duration: 100
-                            }
-                            PropertyAction {
-                                target: locHeightAnim
-                                property: "enabled"
-                                value: false
-                            }
-                        }
-                        Anim {
-                            target: listOrControls
-                            property: "opacity"
-                            to: 1
-                            type: Anim.SlowEffects
-                        }
-                    }
+    component Tile: StyledRect {
+        id: tile
+
+        required property string mode
+        required property string icon
+        required property string title
+        required property color tileColour
+        required property color onTileColour
+
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        implicitHeight: tileLayout.implicitHeight + Tokens.padding.small * 2
+        radius: Tokens.rounding.medium
+        color: tileColour
+
+        StateLayer {
+            color: tile.onTileColour
+            onClicked: root.unfold(tile.mode)
+        }
+
+        ColumnLayout {
+            id: tileLayout
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: Tokens.padding.small
+            spacing: Tokens.spacing.small
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Tokens.spacing.small
+
+                MaterialIcon {
+                    text: tile.icon
+                    color: tile.onTileColour
+                    fontStyle: Tokens.font.icon.medium
+                    fill: 1
                 }
-            }
-        }
-    }
-
-    Component {
-        id: recordingList
-
-        RecordingList {
-            props: root.props
-            screenState: root.screenState
-        }
-    }
-
-    Component {
-        id: recordingControls
-
-        RowLayout {
-            spacing: Tokens.spacing.medium
-
-            StyledRect {
-                radius: Tokens.rounding.full
-                color: Recorder.paused ? Colours.palette.m3tertiary : Colours.palette.m3error
-
-                implicitWidth: recText.implicitWidth + Tokens.padding.medium * 2
-                implicitHeight: recText.implicitHeight + Tokens.padding.large
 
                 StyledText {
-                    id: recText
-
-                    anchors.centerIn: parent
-                    animate: true
-                    text: Recorder.paused ? Tr.trCtx("PAUSED", "recording status") : Tr.trCtx("REC", "recording status")
-                    color: Recorder.paused ? Colours.palette.m3onTertiary : Colours.palette.m3onError
-                    font: Tokens.font.mono.small
-                }
-
-                Behavior on implicitWidth {
-                    Anim {}
-                }
-
-                SequentialAnimation on opacity {
-                    running: !Recorder.paused
-                    alwaysRunToEnd: true
-                    loops: Animation.Infinite
-
-                    Anim {
-                        from: 1
-                        to: 0
-                        duration: Tokens.anim.durations.large
-                        easing: Tokens.anim.emphasizedAccel
-                    }
-                    Anim {
-                        from: 0
-                        to: 1
-                        duration: Tokens.anim.durations.extraLarge
-                        easing: Tokens.anim.emphasizedDecel
-                    }
+                    Layout.fillWidth: true
+                    text: tile.title
+                    color: tile.onTileColour
+                    font: Tokens.font.body.small
+                    elide: Text.ElideRight
                 }
             }
 
-            StyledText {
+            RowLayout {
                 Layout.fillWidth: true
-                text: {
-                    const elapsed = Recorder.elapsed;
-
-                    const hours = Math.floor(elapsed / 3600);
-                    const mins = Math.floor((elapsed % 3600) / 60);
-                    const secs = Math.floor(elapsed % 60).toString().padStart(2, "0");
-
-                    let time;
-                    if (hours > 0)
-                        time = `${hours}:${mins.toString().padStart(2, "0")}:${secs}`;
-                    else
-                        time = `${mins}:${secs}`;
-
-                    // TRANSLATORS: %1 = elapsed recording duration, e.g. 01:23
-                    return Tr.tr("Recording for %1").arg(time);
-                }
-                font: Tokens.font.body.medium
-                elide: Text.ElideMiddle
-            }
-
-            ButtonRow {
                 spacing: Tokens.spacing.extraSmall
 
-                IconButton {
-                    shapeMorph: true
-                    isRound: true
-                    label.animate: true
-                    icon: Recorder.paused ? "play_arrow" : "pause"
-                    isToggle: true
-                    checked: Recorder.paused
-                    type: IconButton.Tonal
-                    font: Tokens.font.icon.medium
-                    onClicked: {
-                        Recorder.togglePause();
-                        internalChecked = Recorder.paused;
-                    }
+                Repeater {
+                    model: [["screen", "monitor"], ["window", "web_asset"], ["region", "screenshot_region"]]
 
-                    implicitWidth: {
-                        // Ensure even size so icon is centered properly
-                        const h = label.implicitHeight + Tokens.padding.large * 2;
-                        if (h % 2 !== 0)
-                            return h + 1;
-                        return h;
-                    }
-                }
+                    IconButton {
+                        required property var modelData
 
-                IconButton {
-                    shapeMorph: true
-                    isRound: true
-                    icon: "stop"
-                    inactiveColour: Colours.palette.m3error
-                    inactiveOnColour: Colours.palette.m3onError
-                    font: Tokens.font.icon.medium
-                    onClicked: Recorder.stop()
-
-                    implicitWidth: {
-                        // Ensure even size so icon is centered properly
-                        const h = label.implicitHeight + Tokens.padding.large * 2;
-                        if (h % 2 !== 0)
-                            return h + 1;
-                        return h;
+                        Layout.fillWidth: true
+                        icon: modelData[1]
+                        font: Tokens.font.icon.small
+                        padding: Tokens.padding.extraSmall
+                        inactiveColour: Colours.palette.m3surfaceContainer
+                        inactiveOnColour: Colours.palette.m3onSurface
+                        defaultRadius: Tokens.rounding.small
+                        onClicked: root.take(tile.mode, modelData[0], "")
                     }
                 }
             }
         }
+    }
+
+    component Segments: StyledRect {
+        id: segments
+
+        required property string current
+        required property var options
+
+        signal picked(value: string)
+
+        implicitHeight: row.implicitHeight + Tokens.padding.extraSmall
+        radius: Tokens.rounding.full
+        color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+
+        RowLayout {
+            id: row
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: Tokens.padding.extraSmall / 2
+            spacing: 0
+
+            Repeater {
+                model: segments.options
+
+                IconTextButton {
+                    required property var modelData
+                    readonly property bool isCurrent: segments.current === modelData.value
+
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    isRound: true
+                    horizontalPadding: Tokens.padding.small
+                    spacing: Tokens.spacing.extraSmall
+                    icon: modelData.icon
+                    text: modelData.text
+                    inactiveColour: isCurrent ? Colours.palette.m3primary : "transparent"
+                    inactiveOnColour: isCurrent ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                    onClicked: segments.picked(modelData.value)
+                }
+            }
+        }
+    }
+
+    // A switch for one of Capture's options
+    component Option: IconTextButton {
+        required property string key
+
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        isRound: true
+        horizontalPadding: Tokens.padding.small
+        spacing: Tokens.spacing.extraSmall
+        inactiveColour: Capture.options[key] ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
+        inactiveOnColour: Capture.options[key] ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3outline
+        onClicked: Capture.options[key] = !Capture.options[key]
     }
 }

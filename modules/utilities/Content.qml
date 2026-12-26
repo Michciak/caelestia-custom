@@ -15,8 +15,10 @@ Item {
     required property BarPopouts.Wrapper popouts
     required property matrix4x4 deformMatrix
 
-    readonly property int enabledCards: (idleInhibit.active ? 1 : 0) + (record.active ? 1 : 0) + (toggles.active ? 1 : 0)
-    readonly property real nonAnimHeight: ((idleInhibit.item as IdleInhibit)?.nonAnimHeight ?? 0) + ((record.item as Record)?.nonAnimHeight ?? 0) + ((toggles.item as Toggles)?.implicitHeight ?? 0) + layout.spacing * Math.max(0, enabledCards - 1)
+    // Sound and phone share a row until one is open
+    readonly property bool sideBySide: !sound.expanded && !phone.expanded
+    readonly property int enabledCards: (idleInhibit.active ? 1 : 0) + (record.active ? 1 : 0) + (toggles.active ? 1 : 0) + 1
+    readonly property real nonAnimHeight: ((idleInhibit.item as IdleInhibit)?.nonAnimHeight ?? 0) + ((record.item as Record)?.nonAnimHeight ?? 0) + ((toggles.item as Toggles)?.implicitHeight ?? 0) + (sideBySide ? Math.max(sound.nonAnimHeight, phone.nonAnimHeight) : sound.nonAnimHeight + phone.nonAnimHeight + layout.spacing) + layout.spacing * Math.max(0, enabledCards - 1)
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -36,6 +38,7 @@ Item {
 
             sourceComponent: IdleInhibit {
                 objectName: "utilitiesKeepAwake"
+                compact: true
             }
         }
 
@@ -67,6 +70,36 @@ Item {
 
                 screenState: root.screenState
                 popouts: root.popouts
+            }
+        }
+
+        GridLayout {
+            Layout.fillWidth: true
+            columns: root.sideBySide ? 2 : 1
+            columnSpacing: layout.spacing
+            rowSpacing: layout.spacing
+
+            Sound {
+                id: sound
+
+                objectName: "utilitiesSound"
+
+                Layout.fillWidth: true
+                Layout.fillHeight: root.sideBySide
+                Layout.preferredWidth: 1
+                props: root.props
+            }
+
+            Phone {
+                id: phone
+
+                objectName: "utilitiesPhone"
+
+                Layout.fillWidth: true
+                Layout.fillHeight: root.sideBySide
+                Layout.preferredWidth: 1
+                props: root.props
+                screenState: root.screenState
             }
         }
     }

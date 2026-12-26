@@ -12,6 +12,8 @@ import qs.modules.areapicker
 import qs.modules.background
 import qs.modules.drawers
 import qs.modules.lock
+import qs.modules.switcher
+import qs.modules.webcam
 import qs.daemons
 
 ShellRoot {
@@ -26,6 +28,9 @@ ShellRoot {
         Brightness;
         NightLight;
         Calendar; // reminders run even when the calendar is never opened
+        KeepAwake;
+        AudioMirror;
+        Todo; // reminders run even when the sidebar is never opened
         Weather.reload();
 
         if (GlobalConfig.utilities.vpn.enabled)
@@ -46,6 +51,8 @@ ShellRoot {
     Background {}
     Drawers {}
     AreaPicker {}
+    Switcher {}
+    WebcamMirror {}
 
     Loader {
         active: Config.lock.enabled

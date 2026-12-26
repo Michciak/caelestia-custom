@@ -157,11 +157,63 @@ Scope {
             return "ok";
         }
 
+        // Open the launcher with a command typed in, e.g. "clip" or "emoji", or close it if that command is already up
+        function command(name: string): void {
+            const screenState = ShellState.forActive();
+            const request = `${GlobalConfig.launcher.actionPrefix}${name} `;
+            if (screenState.launcher && screenState.launcherText.startsWith(request)) {
+                screenState.launcher = false;
+            } else {
+                screenState.launcherFolder = "";
+                screenState.launcherRequest = request;
+                screenState.launcher = true;
+            }
+        }
+
         function listFolders(): string {
             return Folders.list.map(f => `${f.name}: ${f.summary}`).join("\n");
         }
 
         target: "launcher"
+    }
+
+    IpcHandler {
+        // Open the sidebar on a tab ("notifs", "todo", "timer" or "shelf"), or close it if that tab is already up
+        function toggle(tab: string): void {
+            const screenState = ShellState.forActive();
+            if (screenState.sidebar && screenState.sidebarTab === tab) {
+                screenState.sidebar = false;
+            } else {
+                screenState.sidebarTab = tab;
+                screenState.sidebar = true;
+            }
+        }
+
+        target: "sidebar"
+    }
+
+    IpcHandler {
+        function start(minutes: int): void {
+            Timers.startTimer(minutes);
+        }
+
+        function toggle(): void {
+            Timers.toggleTimer();
+        }
+
+        function focus(): void {
+            Timers.toggleFocus();
+        }
+
+        target: "timer"
+    }
+
+    IpcHandler {
+        function toggle(): void {
+            Webcam.toggle();
+        }
+
+        target: "webcam"
     }
 
     IpcHandler {

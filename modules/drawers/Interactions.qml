@@ -95,7 +95,8 @@ CustomMouseArea {
             if (Config.bar.showOnHover)
                 bar.isHovered = false;
 
-            if (Config.sidebar.showOnHover && !sidebarShortcutActive)
+            // With files being dragged, ContentWindow.qml decides when it closes
+            if (Config.sidebar.showOnHover && !sidebarShortcutActive && !screenState.fileDrag)
                 screenState.sidebar = false;
         }
     }
@@ -195,7 +196,7 @@ CustomMouseArea {
                 const showSidebarHover = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
                 if (showSidebarHover && !screenState.sidebar) {
                     screenState.sidebar = true;
-                } else if (!sidebarShortcutActive) {
+                } else if (!sidebarShortcutActive && !screenState.fileDrag) {
                     const inSidebarArea = inRightPanel(panels.sidebar, x, y) || inRightPanel(panels.sessionWrapper, x, y) || inRightPanel(panels.utilities, x, y);
                     if (!inSidebarArea)
                         screenState.sidebar = false;

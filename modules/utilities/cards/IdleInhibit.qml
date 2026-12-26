@@ -2,15 +2,33 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
-import Caelestia.State
 import qs.components
-import qs.components.controls
 import qs.services
 
 StyledRect {
     id: root
 
-    readonly property real nonAnimHeight: layout.implicitHeight + (RuntimeState.inhibitIdle ? activeChip.implicitHeight + activeChip.anchors.topMargin : 0) + Tokens.padding.extraLargeIncreased
+    // Gap between the row above and the "active since" chip under it, shared by where the chip sits
+    // and the height the card settles at
+    readonly property real chipSpacing: Tokens.spacing.large
+    // Only the title and the modes: no line under the title and no "active since" chip
+    property bool compact
+    // The mode the pointer is over in the pill, -1 for none. The line under the title then says what that mode does
+    // instead of what the current one does
+    property int hoveredMode: -1
+    readonly property string modeText: {
+        const mode = hoveredMode >= 0 ? hoveredMode : KeepAwake.mode;
+        if (mode >= KeepAwake.preventLockAndSleepMode)
+            return Tr.trCtx("No sleep or lock", "idle inhibitor");
+        if (mode >= KeepAwake.preventSleepMode)
+            return Tr.trCtx("No sleep", "idle inhibitor");
+        return Tr.trCtx("Normal", "idle inhibitor");
+    }
+    readonly property bool showChip: KeepAwake.active && !compact
+    // The height the card settles at, not the one it is passing through on the way there. The chip's
+    // position is animated, so reading it here had the card chase its own animation, and anything
+    // laid out from this height (the notifications panel) measured it mid-move.
+    readonly property real nonAnimHeight: layout.implicitHeight + (root.showChip ? activeChip.implicitHeight + root.chipSpacing : 0) + (root.compact ? Tokens.padding.small : Tokens.padding.large) * 2
 
     implicitHeight: nonAnimHeight
 
@@ -24,23 +42,25 @@ StyledRect {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: Tokens.padding.large
-        spacing: Tokens.spacing.medium
+        anchors.margins: root.compact ? Tokens.padding.small : Tokens.padding.large
+        anchors.leftMargin: root.compact ? Tokens.padding.medium : Tokens.padding.large
+        spacing: root.compact ? Tokens.spacing.small : Tokens.spacing.medium
 
         StyledRect {
             implicitWidth: implicitHeight
-            implicitHeight: icon.implicitHeight + Tokens.padding.large
+            implicitHeight: icon.implicitHeight + (root.compact ? 0 : Tokens.padding.large)
 
             radius: Tokens.rounding.full
-            color: RuntimeState.inhibitIdle ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
+            color: root.compact ? "transparent" : KeepAwake.active ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
 
             MaterialIcon {
                 id: icon
 
                 anchors.centerIn: parent
-                text: "coffee"
-                color: RuntimeState.inhibitIdle ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
-                fontStyle: Tokens.font.icon.large
+                animate: true
+                text: KeepAwake.preventLock ? "lock_clock" : "coffee"
+                color: root.compact ? (KeepAwake.active ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant) : KeepAwake.active ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
+                fontStyle: root.compact ? Tokens.font.icon.medium : Tokens.font.icon.large
             }
         }
 
@@ -50,40 +70,97 @@ StyledRect {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Tr.trCtx("Keep awake", "idle inhibitor")
-                font: Tokens.font.body.medium
+                // On its own it also has to say what the modes do
+                text: root.compact && (root.hoveredMode > 0 || KeepAwake.active) ? root.modeText : Tr.trCtx("Keep awake", "idle inhibitor")
+                font: root.compact ? Tokens.font.body.small : Tokens.font.body.medium
                 elide: Text.ElideRight
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: RuntimeState.inhibitIdle ? Tr.trCtx("Preventing sleep mode", "idle inhibitor") : Tr.trCtx("Normal power management", "idle inhibitor")
+                visible: !root.compact
+                text: root.modeText
+                animate: true
                 color: Colours.palette.m3onSurfaceVariant
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
             }
         }
 
-        StyledSwitch {
-            checked: RuntimeState.inhibitIdle
-            onToggled: RuntimeState.inhibitIdle = checked
+        // The three modes sit in one pill, with a thumb that slides to whichever of them is on,
+        // instead of each being a button of its own
+        StyledRect {
+            id: modePill
+
+            readonly property real inset: Tokens.padding.extraSmall / 2
+            readonly property var modes: [
+                {
+                    mode: KeepAwake.off,
+                    icon: "close"
+                },
+                {
+                    mode: KeepAwake.preventSleepMode,
+                    icon: "coffee"
+                },
+                {
+                    mode: KeepAwake.preventLockAndSleepMode,
+                    icon: "lock_clock"
+                }
+            ]
+            // Clamped so a mode the pill doesn't know about can't put the thumb off the end of it
+            readonly property int currentIndex: Math.max(0, modes.findIndex(m => m.mode === KeepAwake.mode))
+            readonly property real stageWidth: modes.length > 0 ? stages.implicitWidth / modes.length : 0
+
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: stages.implicitWidth + inset * 2
+            implicitHeight: stages.implicitHeight + inset * 2
+            radius: Tokens.rounding.full
+            color: Colours.tPalette.m3surfaceContainerHighest
+
+            StyledRect {
+                id: thumb
+
+                x: modePill.inset + modePill.currentIndex * modePill.stageWidth
+                y: modePill.inset
+                width: modePill.stageWidth
+                height: modePill.height - modePill.inset * 2
+                radius: Tokens.rounding.full
+                // Off keeps the primary colour the round buttons used, the two inhibiting modes
+                // keep the secondary one
+                color: KeepAwake.active ? Colours.palette.m3secondary : Colours.palette.m3primary
+
+                Behavior on x {
+                    Anim {}
+                }
+            }
+
+            Row {
+                id: stages
+
+                anchors.centerIn: parent
+
+                Repeater {
+                    model: modePill.modes
+
+                    ModeStage {}
+                }
+            }
         }
     }
 
     Loader {
         id: activeChip
 
-        asynchronous: true
-        anchors.bottom: parent.bottom
+        // Loaded with the card instead of the moment a mode is turned on: a chip loading
+        // asynchronously has no height for a frame or two, which is what made enabling a mode
+        // resize the card to the wrong height first and then jump to the right one
+        anchors.top: layout.bottom
         anchors.left: parent.left
-        anchors.topMargin: Tokens.spacing.large
-        anchors.bottomMargin: RuntimeState.inhibitIdle ? Tokens.padding.large : -implicitHeight
+        anchors.topMargin: root.showChip ? root.chipSpacing : -implicitHeight
         anchors.leftMargin: Tokens.padding.large
 
-        opacity: RuntimeState.inhibitIdle ? 1 : 0
-        scale: RuntimeState.inhibitIdle ? 1 : 0.5
-
-        Component.onCompleted: active = Qt.binding(() => opacity > 0)
+        opacity: root.showChip ? 1 : 0
+        scale: root.showChip ? 1 : 0.5
 
         sourceComponent: StyledRect {
             implicitWidth: activeText.implicitWidth + Tokens.padding.medium * 2
@@ -95,15 +172,21 @@ StyledRect {
             StyledText {
                 id: activeText
 
+                // The chip exists before any mode has been used. An unset date is not falsy -
+                // it is an invalid Date that reads as true - and formatTime on it gives an empty
+                // string, so the start time is only used once there is a real one
+                readonly property var since: KeepAwake.enabledSince
+                readonly property bool hasSince: !isNaN(new Date(since).getTime())
+
                 anchors.centerIn: parent
                 // TRANSLATORS: %1 = a clock time, e.g. 14:30
-                text: Tr.tr("Active since %1").arg(Tr.formatDateTime(new Date(RuntimeState.inhibitingIdleSince), Units.twelveHourClock ? "hh:mm a" : "hh:mm"))
+                text: hasSince ? Tr.tr("Active since %1").arg(Tr.formatDateTime(since, Units.twelveHourClock ? "hh:mm a" : "hh:mm")) : ""
                 color: Colours.palette.m3onPrimary
                 font: Tokens.font.body.builders.small.size(Math.round(Tokens.font.body.small.pointSize * 0.9)).build()
             }
         }
 
-        Behavior on anchors.bottomMargin {
+        Behavior on anchors.topMargin {
             Anim {}
         }
 
@@ -120,5 +203,49 @@ StyledRect {
 
     Behavior on implicitHeight {
         Anim {}
+    }
+
+    // One stage of the mode pill: the icon, plus the hover and press feedback of a button, over the
+    // thumb when its mode is the one that is on. Sized the way the round buttons this replaced
+    // were, so the pill stays the height of the rest of the card's controls.
+    component ModeStage: StyledRect {
+        id: stage
+
+        required property var modelData
+
+        readonly property bool selected: KeepAwake.mode === stage.modelData.mode
+
+        implicitWidth: implicitHeight + (root.compact ? Tokens.padding.small : 0)
+        implicitHeight: icon.implicitHeight + (root.compact ? Tokens.padding.extraSmall : Tokens.padding.small) * 2
+        radius: Tokens.rounding.full
+
+        MaterialIcon {
+            id: icon
+
+            anchors.centerIn: parent
+            text: stage.modelData.icon
+            color: stage.selected ? (KeepAwake.active ? Colours.palette.m3onSecondary : Colours.palette.m3onPrimary) : Colours.palette.m3onSurfaceVariant
+            fill: stage.selected ? 1 : 0
+            fontStyle: root.compact ? Tokens.font.icon.small : Tokens.font.icon.medium
+
+            Behavior on fill {
+                Anim {}
+            }
+        }
+
+        HoverHandler {
+            id: hover
+
+            onHoveredChanged: {
+                if (hovered)
+                    root.hoveredMode = stage.modelData.mode;
+                else if (root.hoveredMode === stage.modelData.mode)
+                    root.hoveredMode = -1;
+            }
+        }
+
+        StateLayer {
+            onClicked: KeepAwake.mode = stage.modelData.mode
+        }
     }
 }

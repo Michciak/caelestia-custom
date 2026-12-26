@@ -32,6 +32,52 @@ StyledRect {
         anchors.centerIn: parent
         spacing: Tokens.spacing.extraSmall
 
+        // Time left on a running timer (services/Timers.qml)
+        Loader {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: Tokens.spacing.extraSmall
+            active: Timers.barText !== ""
+            visible: active
+
+            sourceComponent: StyledRect {
+                implicitWidth: Tokens.sizes.bar.innerWidth
+                implicitHeight: left.implicitHeight + Tokens.padding.small * 2
+                radius: Tokens.rounding.small
+                color: Colours.palette.m3primaryContainer
+
+                StateLayer {
+                    color: Colours.palette.m3onPrimaryContainer
+                    onClicked: {
+                        const state = ShellState.forActive();
+                        Timers.data.mode = Timers.barMode;
+                        state.sidebarTab = "timer";
+                        state.sidebar = true;
+                    }
+                }
+
+                ColumnLayout {
+                    id: left
+
+                    anchors.centerIn: parent
+                    spacing: 0
+
+                    // Hours, minutes and seconds under one another, the bar is narrow
+                    Repeater {
+                        model: Timers.barText.split(":").length
+
+                        StyledText {
+                            required property int index
+
+                            Layout.alignment: Qt.AlignHCenter
+                            text: Timers.barText.split(":")[index] ?? ""
+                            color: Colours.palette.m3onPrimaryContainer
+                            font: Tokens.font.label.medium
+                        }
+                    }
+                }
+            }
+        }
+
         Loader {
             Layout.alignment: Qt.AlignHCenter
             asynchronous: true

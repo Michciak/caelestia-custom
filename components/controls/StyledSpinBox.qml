@@ -7,6 +7,7 @@ import qs.services
 DoubleSpinBox {
     id: root
 
+    property int fieldWidth: 65
     property int repeatRate: 400
     property int repeatDecay: 50
     property int cLayer: 1
@@ -49,7 +50,7 @@ DoubleSpinBox {
         leftPadding: Tokens.padding.medium
         rightPadding: Tokens.padding.medium
 
-        implicitWidth: 65
+        implicitWidth: root.fieldWidth
         horizontalAlignment: TextField.AlignHCenter
 
         background: StyledRect {

@@ -74,6 +74,11 @@ Singleton {
         dispatch(`hl.dsp.focus({ workspace = ${luaString(String(ws))} })`);
     }
 
+    function focusWindow(address: string): void {
+        if (address)
+            dispatch(`hl.dsp.focus({ window = "address:0x${address}" })`);
+    }
+
     function toggleSpecial(name: string): void {
         dispatch(`hl.dsp.workspace.toggle_special(${luaString(trimWsName(name))})`);
     }
@@ -133,7 +138,17 @@ Singleton {
         const keys = ["Caps_Lock", "Num_Lock", "code:66"];
         const flags = "{ locked = true, non_consuming = true, ignore_mods = true, release = true, transparent = true, submap_universal = true }";
 
-        extras.batchMessage(keys.map(key => `eval hl.bind(${luaString(key)}, hl.dsp.global("caelestia:refreshDevices"), ${flags})`));
+        const confs = keys.map(key => `eval hl.bind(${luaString(key)}, hl.dsp.global("caelestia:refreshDevices"), ${flags})`);
+
+        // Alt+Tab opens the window switcher (modules/switcher). Whatever the config bound is taken off first,
+        // since hl.bind only adds. No ";" in these: batchMessage would split them there
+        const bind = (olds, keys, name, flags) => confs.push(`eval ${olds.map(k => `pcall(hl.unbind, ${luaString(k)})`).join(" ")} hl.bind(${luaString(keys)}, hl.dsp.global("caelestia:${name}"), ${flags})`);
+        bind(["ALT + TAB", "ALT + Tab"], "ALT + Tab", "windowSwitcher", "{ repeating = true }");
+        bind(["SHIFT + ALT + TAB", "ALT + SHIFT + Tab"], "ALT + SHIFT + Tab", "windowSwitcherPrev", "{ repeating = true }");
+        for (const key of ["Alt_L", "Alt_R"])
+            bind([key], key, "windowSwitcherRelease", "{ non_consuming = true, ignore_mods = true, release = true, transparent = true }");
+
+        extras.batchMessage(confs);
     }
 
     onFocusedSpecialWorkspaceChanged: {

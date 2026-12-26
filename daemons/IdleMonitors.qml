@@ -56,6 +56,9 @@ Scope {
             enabled: {
                 if (!root.enabled || !(modelData.enabled ?? true))
                     return false;
+                // Keep awake without holding off the lock: only locking is left through
+                if (KeepAwake.preventSleep && modelData.idleAction !== "lock")
+                    return false;
                 if (modelData.inhibitWhenAudio && root.hasPlayer)
                     return false;
                 if (modelData.inhibitWhenCharging && root.isCharging)

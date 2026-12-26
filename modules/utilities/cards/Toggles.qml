@@ -39,7 +39,7 @@ StyledRect {
     readonly property int splitIndex: Math.ceil(quickToggles.length / 2)
     readonly property bool needExtraRow: quickToggles.length > 6
 
-    implicitHeight: layout.implicitHeight + Tokens.padding.extraLargeIncreased
+    implicitHeight: layout.implicitHeight + Tokens.padding.medium * 2
 
     radius: Tokens.rounding.large
     color: Colours.tPalette.m3surfaceContainer
@@ -48,13 +48,8 @@ StyledRect {
         id: layout
 
         anchors.fill: parent
-        anchors.margins: Tokens.padding.large
+        anchors.margins: Tokens.padding.medium
         spacing: Tokens.spacing.medium
-
-        StyledText {
-            text: Tr.tr("Quick toggles")
-            font: Tokens.font.body.medium
-        }
 
         QuickToggleRow {
             model: root.needExtraRow ? root.quickToggles.slice(0, root.splitIndex) : root.quickToggles
@@ -69,84 +64,8 @@ StyledRect {
             Layout.fillWidth: true
             active: UPower.displayDevice.isLaptopBattery
 
-            sourceComponent: ColumnLayout {
-                spacing: Tokens.spacing.small
-
-                StyledRect {
-                    Layout.fillWidth: true
-                    implicitHeight: 1
-                    color: Colours.palette.m3outlineVariant
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.spacing.small
-
-                    MaterialIcon {
-                        text: "battery_charging_full"
-                        color: Colours.palette.m3primary
-                        fontStyle: Tokens.font.icon.medium
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: qsTr("Charge limit")
-                        color: Colours.palette.m3onSurfaceVariant
-                        font: Tokens.font.body.small
-                    }
-
-                    StyledText {
-                        text: `${BatteryChargeLimit.limit}%`
-                        color: Colours.palette.m3primary
-                        font: Tokens.font.body.small
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.spacing.extraSmall
-
-                    Repeater {
-                        model: BatteryChargeLimit.allowedLimits
-
-                        delegate: StyledRect {
-                            required property int modelData
-
-                            Layout.fillWidth: true
-                            implicitHeight: Tokens.sizes.bar.innerWidth * 0.8
-
-                            radius: Tokens.rounding.full
-
-                            color: BatteryChargeLimit.limit === modelData
-                                ? Colours.palette.m3primary
-                                : Colours.layer(
-                                    Colours.palette.m3surfaceContainerHighest,
-                                    2
-                                )
-
-                            StateLayer {
-                                radius: parent.radius
-                                color: BatteryChargeLimit.limit === modelData
-                                    ? Colours.palette.m3onPrimary
-                                    : Colours.palette.m3onSurface
-
-                                onClicked: BatteryChargeLimit.setLimit(modelData)
-                            }
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: `${modelData}%`
-                                color: BatteryChargeLimit.limit === modelData
-                                    ? Colours.palette.m3onPrimary
-                                    : Colours.palette.m3onSurfaceVariant
-                                font: Tokens.font.body.small
-                            }
-                        }
-                    }
-                }
-            }
+            sourceComponent: ChargeLimit {}
         }
-
     }
 
     component QuickToggleRow: ButtonRow {

@@ -8,6 +8,7 @@ import Caelestia
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Services
+import qs.services
 
 Singleton {
     id: root
@@ -18,6 +19,8 @@ Singleton {
     property list<PwNode> sinks: []
     property list<PwNode> sources: []
     property list<PwNode> streams: []
+    // The ones playing something, without those recording (such as the shell's own visualiser)
+    readonly property list<PwNode> playbackStreams: streams.filter(n => n?.type === PwNodeType.AudioOutStream)
 
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource
@@ -122,7 +125,7 @@ Singleton {
                     newSinks.push(node);
                 else if (node.audio)
                     newSources.push(node);
-            } else if (node.audio) {
+            } else if (node.audio && !AudioMirror.isMirrorNode(node)) {
                 newStreams.push(node);
             }
         }

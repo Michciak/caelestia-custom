@@ -23,6 +23,13 @@ Singleton {
         checkProc.running = true;
     }
 
+    // For commands that ask for a region first. They end once the recorder is up, or was never started, and
+    // checkProc then sees which
+    function startWith(command: list<string>): void {
+        if (!running && !commandProc.running)
+            commandProc.exec(command);
+    }
+
     function stop(): void {
         needsStop = true;
         checkProc.running = true;

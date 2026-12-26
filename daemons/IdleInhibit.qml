@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Caelestia.State
+import qs.services
 
 Scope {
     id: root
@@ -40,7 +41,20 @@ Scope {
         }
 
         function disable(): void {
-            RuntimeState.inhibitIdle = false;
+            KeepAwake.setMode(KeepAwake.off);
+        }
+
+        // 0 = off, 1 = no sleep, 2 = no sleep or lock
+        function getMode(): int {
+            return KeepAwake.mode;
+        }
+
+        function setMode(mode: int): void {
+            KeepAwake.setMode(mode);
+        }
+
+        function cycle(): void {
+            KeepAwake.cycle();
         }
 
         target: "idleInhibitor"

@@ -107,6 +107,9 @@ StyledWindow {
         active: {
             const s = root.screenState;
             const conf = root.contentItem.Config;
+            // The grab would keep the drag from reaching other windows
+            if (s.fileDrag)
+                return false;
             if ((s.launcher && conf.launcher.enabled) || (s.session && conf.session.enabled) || (s.sidebar && conf.sidebar.enabled))
                 return true;
             if (!conf.dashboard.showOnHover && s.dashboard && conf.dashboard.enabled)
@@ -238,6 +241,39 @@ StyledWindow {
                 Anim {}
             }
         }
+    }
+
+    // Files dragged to the right edge open the shelf. The sidebar can't be opened beforehand, since picking the
+    // files up in another window closes it. All of the window, as Hyprland has a drag enter it in the middle,
+    // wherever it really is
+    DropArea {
+        id: edgeDrop
+
+        readonly property real reach: Math.max(Config.border.minThickness, root.borderThickness) + 2
+
+        anchors.fill: parent
+        enabled: Config.sidebar.enabled && !root.hasFullscreen
+        keys: ["text/uri-list"]
+        onPositionChanged: event => {
+            if (root.screenState.sidebar || event.x < width - reach)
+                return;
+            root.screenState.sidebarTab = "shelf";
+            root.screenState.fileDrag = true;
+            root.screenState.sidebar = true;
+        }
+        onDropped: event => {
+            const urls = [...event.urls].filter(u => u.toString().startsWith("file:"));
+            if (!root.screenState.sidebar || urls.length === 0)
+                return;
+            event.accept(Qt.CopyAction);
+            Shelf.add(urls);
+        }
+    }
+
+    Timer {
+        interval: 1500
+        running: root.screenState.fileDrag && !root.screenState.shelfDrag && Shelf.hovering === 0 && !edgeDrop.containsDrag && !interactions.containsMouse
+        onTriggered: root.screenState.sidebar = false
     }
 
     Interactions {

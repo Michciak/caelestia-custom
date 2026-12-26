@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -14,6 +15,8 @@ Scope {
         property bool freeze
         property bool closing
         property bool clipboardOnly
+        // Script in assets/ to hand the capture to, empty for a screenshot
+        property string tool
 
         Variants {
             model: Screens.screens
@@ -47,11 +50,45 @@ Scope {
         }
     }
 
+    // The picker freezes the screen as it opens, so whatever asked for it gets to close first
+    Timer {
+        id: toolDelay
+
+        property string tool
+
+        interval: 400
+        onTriggered: {
+            root.freeze = true;
+            root.closing = false;
+            root.clipboardOnly = false;
+            root.tool = tool;
+            root.activeAsync = true;
+        }
+    }
+
+    Connections {
+        function onRegionToolRequested(tool: string): void {
+            toolDelay.tool = tool;
+            toolDelay.restart();
+        }
+
+        target: ShellState
+    }
+
     IpcHandler {
+        function ocr(): void {
+            ShellState.regionToolRequested("ocr");
+        }
+
+        function qrscan(): void {
+            ShellState.regionToolRequested("qrscan");
+        }
+
         function open(): void {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = false;
+            root.tool = "";
             root.activeAsync = true;
         }
 
@@ -59,6 +96,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = false;
+            root.tool = "";
             root.activeAsync = true;
         }
 
@@ -66,6 +104,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = true;
+            root.tool = "";
             root.activeAsync = true;
         }
 
@@ -73,6 +112,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = true;
+            root.tool = "";
             root.activeAsync = true;
         }
 
@@ -88,6 +128,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = false;
+            root.tool = "";
             root.activeAsync = true;
         }
     }
@@ -101,6 +142,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = false;
+            root.tool = "";
             root.activeAsync = true;
         }
     }
@@ -114,6 +156,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = true;
+            root.tool = "";
             root.activeAsync = true;
         }
     }
@@ -127,6 +170,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = true;
+            root.tool = "";
             root.activeAsync = true;
         }
     }

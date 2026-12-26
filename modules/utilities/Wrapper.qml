@@ -18,9 +18,11 @@ Item {
     property matrix4x4 deformMatrix
 
     readonly property PersistentProperties props: PersistentProperties {
-        property bool recordingListExpanded: false
         property string recordingConfirmDelete
-        property string recordingMode
+        // "photo" or "video", which half of the capture card is open
+        property string captureMode: "photo"
+        // Only one of these cards is open at a time, both would leave the notifications no room
+        property string openCard
 
         reloadableId: "utilities"
     }
