@@ -112,13 +112,13 @@ Item {
             }
         }
 
-        // The wallpaper carousel is horizontal, so it uses left/right instead (below)
+        // Wallpapers and covers are in a horizontal row, so they use left/right instead (below)
         Keys.onUpPressed: {
-            if (!list.showWallpapers)
+            if (!list.horizontal)
                 list.currentList?.decrementCurrentIndex();
         }
         Keys.onDownPressed: {
-            if (!list.showWallpapers)
+            if (!list.horizontal)
                 list.currentList?.incrementCurrentIndex();
         }
 
@@ -126,7 +126,7 @@ Item {
 
         Keys.onPressed: event => {
             // With a modifier, left/right still move the text cursor
-            if (list.showWallpapers && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)) && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+            if (list.horizontal && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)) && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
                 if (event.key === Qt.Key_Left)
                     list.currentList?.decrementCurrentIndex();
                 else
@@ -138,11 +138,6 @@ Item {
             if (list.folder) {
                 if (event.key === Qt.Key_Backspace && !text) {
                     root.screenState.launcherFolder = "";
-                    event.accepted = true;
-                    return;
-                }
-                if (list.folder.covers && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
-                    list.currentList?.moveSideways(event.key === Qt.Key_Left ? -1 : 1);
                     event.accepted = true;
                     return;
                 }

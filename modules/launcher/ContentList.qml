@@ -28,6 +28,7 @@ Item {
     }
 
     readonly property bool showWallpapers: !folder && search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}wallpaper `)
+    readonly property bool horizontal: showWallpapers || (folder?.covers ?? false) // Browsed with left/right
     readonly property var currentList: folder ? folderView.item : showWallpapers ? wallpaperList.item : appList.item // Can be either ListView or PathView, so can't type properly
     property string animState: folder ? "folder" : showWallpapers ? "wallpapers" : "apps"
 
@@ -65,14 +66,9 @@ Item {
             name: "folder"
 
             PropertyChanges {
-                root.implicitWidth: root.Tokens.sizes.launcher.itemWidth
+                root.implicitWidth: Math.max(root.Tokens.sizes.launcher.itemWidth, folderView.implicitWidth)
                 root.implicitHeight: Math.min(root.maxHeight, folderView.implicitHeight)
                 folderView.active: true
-            }
-
-            AnchorChanges {
-                anchors.left: root.parent.left
-                anchors.right: root.parent.right
             }
         }
     ]
