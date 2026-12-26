@@ -5,6 +5,7 @@ import Caelestia
 import Caelestia.Config
 import qs.components.misc
 import qs.services
+import qs.modules.launcher.services
 import qs.modules.nexus
 
 Scope {
@@ -136,6 +137,31 @@ Scope {
         }
 
         target: "drawers"
+    }
+
+    IpcHandler {
+        // Open a launcher folder directly, or close it if it's already open
+        function toggleFolder(name: string): string {
+            if (root.hasFullscreen)
+                return "fullscreen";
+            const folder = Folders.get(name);
+            if (!folder)
+                return `No launcher folder "${name}"`;
+            const screenState = ShellState.forActive();
+            if (screenState.launcher && screenState.launcherFolder === folder.name) {
+                screenState.launcher = false;
+            } else {
+                screenState.launcherFolder = folder.name;
+                screenState.launcher = true;
+            }
+            return "ok";
+        }
+
+        function listFolders(): string {
+            return Folders.list.map(f => `${f.name}: ${f.summary}`).join("\n");
+        }
+
+        target: "launcher"
     }
 
     IpcHandler {

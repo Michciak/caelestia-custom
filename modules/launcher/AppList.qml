@@ -50,7 +50,8 @@ StyledListView {
         case "variant":
             return M3Variants.query(text);
         default:
-            return Apps.search(text);
+            // Folders matching by name come first
+            return [...Folders.search(text), ...Apps.search(text)];
         }
     }
 

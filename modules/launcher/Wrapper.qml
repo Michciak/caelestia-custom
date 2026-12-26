@@ -32,6 +32,11 @@ Item {
     }
 
     visible: offsetScale < 1
+    onVisibleChanged: {
+        // Back to the app list, once the close animation is done
+        if (!visible)
+            screenState.launcherFolder = "";
+    }
     anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
     implicitHeight: content.implicitHeight
     implicitWidth: content.implicitWidth || 630 // Hard coded fallback for first open

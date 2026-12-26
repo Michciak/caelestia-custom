@@ -12,6 +12,9 @@ PersistentProperties {
     property bool utilities
     property bool sidebar
 
+    // Name of the open launcher folder, empty for the normal app list
+    property string launcherFolder
+
     // Dashboard state
     property int dashboardTab
     property date dashboardDate: new Date()

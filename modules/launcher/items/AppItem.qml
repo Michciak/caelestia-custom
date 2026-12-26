@@ -10,8 +10,10 @@ import qs.modules.launcher.services
 Item {
     id: root
 
-    required property DesktopEntry modelData
+    required property var modelData // DesktopEntry, or a folder from Folders
     required property ScreenState screenState
+
+    readonly property bool isFolder: modelData?.isFolder ?? false
 
     implicitHeight: Tokens.sizes.launcher.itemHeight
 
@@ -21,8 +23,12 @@ Item {
     StateLayer {
         radius: Tokens.rounding.large
         onClicked: {
-            Apps.launch(root.modelData);
-            root.screenState.launcher = false;
+            if (root.isFolder) {
+                root.screenState.launcherFolder = root.modelData.name;
+            } else {
+                Apps.launch(root.modelData);
+                root.screenState.launcher = false;
+            }
         }
     }
 
@@ -36,10 +42,19 @@ Item {
             id: icon
 
             asynchronous: true
-            source: Quickshell.iconPath(root.modelData?.icon, "image-missing")
+            visible: !root.isFolder
+            source: root.isFolder ? "" : Quickshell.iconPath(root.modelData?.icon, "image-missing")
             implicitSize: parent.height * 0.8
 
             anchors.verticalCenter: parent.verticalCenter
+        }
+
+        MaterialIcon {
+            anchors.centerIn: icon
+            visible: root.isFolder
+            text: root.isFolder ? root.modelData.icon : ""
+            color: Colours.palette.m3primary
+            fontStyle: Tokens.font.icon.large
         }
 
         Item {
@@ -60,7 +75,7 @@ Item {
             StyledText {
                 id: comment
 
-                text: (root.modelData?.comment || root.modelData?.genericName || root.modelData?.name) ?? ""
+                text: (root.modelData?.summary || root.modelData?.comment || root.modelData?.genericName || root.modelData?.name) ?? ""
                 font: Tokens.font.body.small
                 color: Colours.palette.m3outline
 
@@ -77,7 +92,7 @@ Item {
             asynchronous: true
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            active: root.modelData && Strings.testRegexList(GlobalConfig.launcher.favouriteApps, root.modelData.id)
+            active: root.modelData && !root.isFolder && Strings.testRegexList(GlobalConfig.launcher.favouriteApps, root.modelData.id)
 
             sourceComponent: MaterialIcon {
                 text: "favorite"

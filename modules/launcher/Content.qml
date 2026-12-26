@@ -20,7 +20,7 @@ Item {
     readonly property int rounding: Tokens.rounding.extraLarge
 
     implicitWidth: listWrapper.width + padding * 2
-    implicitHeight: search.height + listWrapper.height + padding + search.anchors.bottomMargin
+    implicitHeight: search.height + listWrapper.height + chips.space + padding + search.anchors.bottomMargin
 
     Item {
         id: listWrapper
@@ -30,7 +30,7 @@ Item {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: search.top
-        anchors.bottomMargin: root.padding
+        anchors.bottomMargin: root.padding + chips.space
 
         ContentList {
             id: list
@@ -38,10 +38,37 @@ Item {
             content: root
             screenState: root.screenState
             panels: root.panels
-            maxHeight: root.maxHeight - search.implicitHeight - root.padding * 3
+            maxHeight: root.maxHeight - search.implicitHeight - chips.space - root.padding * 3
             search: search
             padding: root.padding
             rounding: root.rounding
+        }
+    }
+
+    FolderChips {
+        id: chips
+
+        readonly property bool shown: count > 0 && !list.folder && !search.text.startsWith(GlobalConfig.launcher.actionPrefix)
+        property real space: shown ? implicitHeight + root.padding : 0
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: search.top
+        anchors.margins: root.padding
+
+        screenState: root.screenState
+        enabled: shown
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
+
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
+            }
+        }
+
+        Behavior on space {
+            Anim {}
         }
     }
 
@@ -59,12 +86,14 @@ Item {
         topPadding: Math.round((Tokens.padding.medium + Tokens.padding.large) / 2)
         bottomPadding: Math.round((Tokens.padding.medium + Tokens.padding.large) / 2)
 
-        placeholderText: Tr.tr("Type \"%1\" for commands").arg(GlobalConfig.launcher.actionPrefix)
+        placeholderText: list.folder ? Tr.tr("Search in %1").arg(list.folder.name) : Tr.tr("Type \"%1\" for commands").arg(GlobalConfig.launcher.actionPrefix)
 
         onAccepted: {
             const currentItem = list.currentList?.currentItem;
             if (currentItem) {
-                if (list.showWallpapers) {
+                if (list.folder) {
+                    list.currentList.open(currentItem.modelData);
+                } else if (list.showWallpapers) {
                     if (Colours.scheme === "dynamic" && currentItem.modelData.path !== Wallpapers.actualCurrent)
                         Wallpapers.previewColourLock = true;
                     Wallpapers.setWallpaper(currentItem.modelData.path);
@@ -74,6 +103,8 @@ Item {
                         currentItem.onClicked();
                     else
                         currentItem.modelData.onClicked(list.currentList);
+                } else if (currentItem.modelData.isFolder) {
+                    root.screenState.launcherFolder = currentItem.modelData.name;
                 } else {
                     Apps.launch(currentItem.modelData);
                     root.screenState.launcher = false;
@@ -87,6 +118,19 @@ Item {
         Keys.onEscapePressed: root.screenState.launcher = false
 
         Keys.onPressed: event => {
+            if (list.folder) {
+                if (event.key === Qt.Key_Backspace && !text) {
+                    root.screenState.launcherFolder = "";
+                    event.accepted = true;
+                    return;
+                }
+                if (list.folder.covers && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+                    list.currentList?.moveSideways(event.key === Qt.Key_Left ? -1 : 1);
+                    event.accepted = true;
+                    return;
+                }
+            }
+
             if (!GlobalConfig.launcher.vimKeybinds)
                 return;
 
@@ -110,6 +154,11 @@ Item {
         Component.onCompleted: forceActiveFocus()
 
         Connections {
+            function onLauncherFolderChanged(): void {
+                search.text = "";
+                search.forceActiveFocus();
+            }
+
             function onLauncherChanged(): void {
                 if (!root.screenState.launcher)
                     search.text = "";
