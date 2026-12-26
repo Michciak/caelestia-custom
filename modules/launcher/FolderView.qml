@@ -33,7 +33,7 @@ Item {
     readonly property int count: results.length
     readonly property Item currentItem: view.currentItem
 
-    readonly property real headerHeight: header.implicitHeight + Tokens.spacing.medium
+    readonly property real headerHeight: header.implicitHeight + Tokens.spacing.small
     readonly property real viewHeight: {
         if (count === 0)
             return Tokens.sizes.launcher.itemHeight * 2;
@@ -151,11 +151,11 @@ Item {
     ListView {
         id: row
 
-        readonly property real pad: Tokens.padding.medium
+        readonly property real pad: Tokens.padding.extraSmall
         readonly property real coverWidth: 180
         readonly property real coverHeight: coverWidth * 1.5
         readonly property real itemWidth: coverWidth + pad * 2
-        readonly property real itemHeight: coverHeight + nameMetrics.height + Tokens.spacing.small + pad * 2
+        readonly property real itemHeight: coverHeight + nameMetrics.height + Tokens.spacing.extraSmall + pad
         readonly property int maxItems: {
             const screenWidth = (QsWindow.window as QsWindow)?.screen?.width ?? 0;
             return Math.max(3, Math.min(Config.launcher.maxWallpapers, Math.floor(screenWidth * 0.8 / itemWidth)));
@@ -199,7 +199,7 @@ Item {
 
             width: row.itemWidth
             height: row.itemHeight
-            scale: current ? 1 : 0.8
+            scale: current ? 1 : 0.9
 
             Behavior on scale {
                 Anim {}
@@ -260,7 +260,7 @@ Item {
 
             StyledText {
                 anchors.top: cover.bottom
-                anchors.topMargin: Tokens.spacing.small
+                anchors.topMargin: Tokens.spacing.extraSmall
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: cover.width
 
