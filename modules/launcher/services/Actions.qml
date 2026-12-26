@@ -15,18 +15,6 @@ Searcher {
     // Tools of this fork, on top of the actions in the config
     readonly property var tools: [
         {
-            name: Tr.tr("Clipboard"),
-            icon: "content_paste",
-            description: Tr.tr("Search the clipboard history"),
-            command: ["autocomplete", "clip"]
-        },
-        {
-            name: Tr.tr("Emoji"),
-            icon: "emoji_emotions",
-            description: Tr.tr("Browse or search every emoji"),
-            command: ["autocomplete", "emoji"]
-        },
-        {
             name: Tr.tr("OCR"),
             icon: "document_scanner",
             description: Tr.tr("Copy the text in a part of the screen"),

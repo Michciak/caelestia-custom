@@ -28,11 +28,9 @@ Item {
     }
 
     readonly property bool showWallpapers: !folder && search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}wallpaper `)
-    readonly property bool showEmojis: !folder && search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}emoji `)
-    readonly property bool showClipboard: !folder && search.text.startsWith(`${GlobalConfig.launcher.actionPrefix}clip `)
     readonly property bool horizontal: showWallpapers || (folder?.covers ?? false) // Browsed with left/right
-    readonly property var currentList: folder ? folderView.item : showWallpapers ? wallpaperList.item : showEmojis ? emojiPicker.item : appList.item // Can be either ListView or PathView, so can't type properly
-    property string animState: folder ? "folder" : showWallpapers ? "wallpapers" : showEmojis ? "emojis" : "apps"
+    readonly property var currentList: folder ? folderView.item : showWallpapers ? wallpaperList.item : appList.item // Can be either ListView or PathView, so can't type properly
+    property string animState: folder ? "folder" : showWallpapers ? "wallpapers" : "apps"
 
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
@@ -62,15 +60,6 @@ Item {
                 root.implicitWidth: Math.max(root.Tokens.sizes.launcher.itemWidth * 1.2, wallpaperList.implicitWidth)
                 root.implicitHeight: root.Tokens.sizes.launcher.wallpaperHeight
                 wallpaperList.active: true
-            }
-        },
-        State {
-            name: "emojis"
-
-            PropertyChanges {
-                root.implicitWidth: root.Tokens.sizes.launcher.itemWidth
-                root.implicitHeight: Math.min(root.maxHeight, root.Tokens.sizes.launcher.itemHeight * 8)
-                emojiPicker.active: true
             }
         },
         State {
@@ -137,21 +126,6 @@ Item {
     }
 
     Loader {
-        id: emojiPicker
-
-        active: false
-
-        anchors.fill: parent
-
-        sourceComponent: EmojiPicker {
-            objectName: "launcherEmojiPicker"
-
-            search: root.search
-            screenState: root.screenState
-        }
-    }
-
-    Loader {
         id: wallpaperList
 
         asynchronous: true
@@ -174,7 +148,6 @@ Item {
     Row {
         id: empty
 
-        visible: !root.showEmojis // Has its own
         opacity: root.currentList?.count === 0 ? 1 : 0
         scale: root.currentList?.count === 0 ? 1 : 0.5
 

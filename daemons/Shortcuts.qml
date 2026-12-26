@@ -157,19 +157,6 @@ Scope {
             return "ok";
         }
 
-        // Open the launcher with a command typed in, e.g. "clip" or "emoji", or close it if that command is already up
-        function command(name: string): void {
-            const screenState = ShellState.forActive();
-            const request = `${GlobalConfig.launcher.actionPrefix}${name} `;
-            if (screenState.launcher && screenState.launcherText.startsWith(request)) {
-                screenState.launcher = false;
-            } else {
-                screenState.launcherFolder = "";
-                screenState.launcherRequest = request;
-                screenState.launcher = true;
-            }
-        }
-
         function listFolders(): string {
             return Folders.list.map(f => `${f.name}: ${f.summary}`).join("\n");
         }

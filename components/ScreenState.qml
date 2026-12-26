@@ -15,11 +15,6 @@ PersistentProperties {
     // Name of the open launcher folder, empty for the normal app list
     property string launcherFolder
 
-    // Text to open the launcher with, e.g. ">clip "; the launcher clears it
-    property string launcherRequest
-    // What is typed in the open launcher
-    property string launcherText
-
     // Open sidebar tab: "notifs", "todo", "timer" or "shelf"
     property string sidebarTab: "notifs"
 
