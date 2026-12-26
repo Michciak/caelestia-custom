@@ -29,7 +29,7 @@ StyledListView {
     function stateForText(text: string): string {
         const prefix = GlobalConfig.launcher.actionPrefix;
         if (text.startsWith(prefix)) {
-            for (const action of ["calc", "scheme", "variant"])
+            for (const action of ["calc", "scheme", "variant", "clip"])
                 if (text.startsWith(`${prefix}${action} `))
                     return action;
 
@@ -49,6 +49,8 @@ StyledListView {
             return Schemes.query(text);
         case "variant":
             return M3Variants.query(text);
+        case "clip":
+            return Clipboard.query(text.slice(`${GlobalConfig.launcher.actionPrefix}clip `.length));
         default:
             // Folders matching by name come first
             return [...Folders.search(text), ...Apps.search(text)];
@@ -88,6 +90,8 @@ StyledListView {
     onStateChanged: {
         if (state === "scheme" || state === "variant")
             Schemes.reload();
+        else if (state === "clip")
+            Clipboard.reload();
     }
 
     Component.onCompleted: displayText = search.text
@@ -126,6 +130,13 @@ StyledListView {
 
             PropertyChanges {
                 root.delegate: variantItem
+            }
+        },
+        State {
+            name: "clip"
+
+            PropertyChanges {
+                root.delegate: clipItem
             }
         }
     ]
@@ -284,6 +295,14 @@ StyledListView {
         id: variantItem
 
         VariantItem {
+            list: root
+        }
+    }
+
+    Component {
+        id: clipItem
+
+        ClipItem {
             list: root
         }
     }

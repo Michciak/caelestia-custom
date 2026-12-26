@@ -89,6 +89,10 @@ Item {
         placeholderText: list.folder ? Tr.tr("Search in %1").arg(list.folder.name) : Tr.tr("Type \"%1\" for commands").arg(GlobalConfig.launcher.actionPrefix)
 
         onAccepted: {
+            // Return in the emoji picker is handled in Keys.onPressed, for the shift that pastes
+            if (list.showEmojis)
+                return;
+
             const currentItem = list.currentList?.currentItem;
             if (currentItem) {
                 if (list.folder) {
@@ -99,7 +103,7 @@ Item {
                     Wallpapers.setWallpaper(currentItem.modelData.path);
                     root.screenState.launcher = false;
                 } else if (text.startsWith(GlobalConfig.launcher.actionPrefix)) {
-                    if (text.startsWith(`${GlobalConfig.launcher.actionPrefix}calc `))
+                    if (list.showClipboard || text.startsWith(`${GlobalConfig.launcher.actionPrefix}calc `))
                         currentItem.onClicked();
                     else
                         currentItem.modelData.onClicked(list.currentList);
@@ -114,17 +118,59 @@ Item {
 
         // Wallpapers and covers are in a horizontal row, so they use left/right instead (below)
         Keys.onUpPressed: {
-            if (!list.horizontal)
+            if (list.showEmojis)
+                list.currentList?.moveRows(-1);
+            else if (!list.horizontal)
                 list.currentList?.decrementCurrentIndex();
         }
         Keys.onDownPressed: {
-            if (!list.horizontal)
+            if (list.showEmojis)
+                list.currentList?.moveRows(1);
+            else if (!list.horizontal)
                 list.currentList?.incrementCurrentIndex();
         }
 
         Keys.onEscapePressed: root.screenState.launcher = false
 
         Keys.onPressed: event => {
+            const isReturn = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
+
+            // Left, right and tab step through the emoji grid
+            if (list.showEmojis) {
+                const plain = !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier));
+                let handled = true;
+                if (isReturn)
+                    list.currentList?.activate(!!(event.modifiers & Qt.ShiftModifier));
+                else if (event.key === Qt.Key_Backtab || (event.key === Qt.Key_Left && plain))
+                    list.currentList?.decrementCurrentIndex();
+                else if (event.key === Qt.Key_Tab || (event.key === Qt.Key_Right && plain))
+                    list.currentList?.incrementCurrentIndex();
+                else
+                    handled = false;
+                if (handled) {
+                    event.accepted = true;
+                    return;
+                }
+            }
+
+            // Clipboard: shift+return pastes, alt+p pins, delete removes
+            if (list.showClipboard) {
+                const item = list.currentList?.currentItem;
+                let handled = !!item;
+                if (isReturn && (event.modifiers & Qt.ShiftModifier))
+                    item?.activate(true);
+                else if (event.key === Qt.Key_P && (event.modifiers & Qt.AltModifier))
+                    Clipboard.togglePin(item?.modelData);
+                else if (event.key === Qt.Key_Delete && !selectedText && cursorPosition === text.length)
+                    Clipboard.remove(item?.modelData);
+                else
+                    handled = false;
+                if (handled) {
+                    event.accepted = true;
+                    return;
+                }
+            }
+
             // With a modifier, left/right still move the text cursor
             if (list.horizontal && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)) && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
                 if (event.key === Qt.Key_Left)
@@ -163,12 +209,30 @@ Item {
             }
         }
 
-        Component.onCompleted: forceActiveFocus()
+        // Text the launcher was asked to open with (IPC "launcher search")
+        function takeRequest(): void {
+            if (!root.screenState.launcherRequest)
+                return;
+            text = root.screenState.launcherRequest;
+            root.screenState.launcherRequest = "";
+            forceActiveFocus();
+        }
+
+        onTextChanged: root.screenState.launcherText = text
+
+        Component.onCompleted: {
+            forceActiveFocus();
+            takeRequest();
+        }
 
         Connections {
             function onLauncherFolderChanged(): void {
                 search.text = "";
                 search.forceActiveFocus();
+            }
+
+            function onLauncherRequestChanged(): void {
+                search.takeRequest();
             }
 
             function onLauncherChanged(): void {
