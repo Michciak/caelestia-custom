@@ -112,12 +112,29 @@ Item {
             }
         }
 
-        Keys.onUpPressed: list.currentList?.decrementCurrentIndex()
-        Keys.onDownPressed: list.currentList?.incrementCurrentIndex()
+        // The wallpaper carousel is horizontal, so it uses left/right instead (below)
+        Keys.onUpPressed: {
+            if (!list.showWallpapers)
+                list.currentList?.decrementCurrentIndex();
+        }
+        Keys.onDownPressed: {
+            if (!list.showWallpapers)
+                list.currentList?.incrementCurrentIndex();
+        }
 
         Keys.onEscapePressed: root.screenState.launcher = false
 
         Keys.onPressed: event => {
+            // With a modifier, left/right still move the text cursor
+            if (list.showWallpapers && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)) && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+                if (event.key === Qt.Key_Left)
+                    list.currentList?.decrementCurrentIndex();
+                else
+                    list.currentList?.incrementCurrentIndex();
+                event.accepted = true;
+                return;
+            }
+
             if (list.folder) {
                 if (event.key === Qt.Key_Backspace && !text) {
                     root.screenState.launcherFolder = "";
