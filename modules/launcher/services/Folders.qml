@@ -25,7 +25,7 @@ Singleton {
     readonly property var list: [...variants.instances].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
     readonly property var hiddenIds: list.filter(f => f.hideFromApps).reduce((ids, f) => [...ids, ...f.items.map(i => i.entry?.id)], []).filter(id => id)
 
-    // Steam app id -> cover image
+    // Steam app id or desktop id -> cover image. Own covers: ~/.config/caelestia/covers/<desktop id>.png|jpg
     property var covers: ({})
 
     function get(name: string): var {
@@ -57,7 +57,7 @@ Singleton {
 
     function coverFor(entry: DesktopEntry): string {
         const id = entry.command.join(" ").match(/steam:\/\/rungameid\/(\d+)/)?.[1];
-        return (id && covers[id]) || "";
+        return covers[entry.id] || (id && covers[id]) || "";
     }
 
     function refreshCovers(): void {
@@ -78,11 +78,18 @@ Singleton {
         id: coverProc
 
         // Portrait art only; the full cover sorts before the capsule, so it wins below
-        command: ["find", `${Paths.home}/.steam/root/appcache/librarycache/`, "-name", "library_600x900.jpg", "-o", "-name", "library_capsule.jpg", "-o", "-name", "*_library_600x900.jpg"]
+        command: ["find", `${Paths.home}/.steam/root/appcache/librarycache/`, `${Paths.config}/covers/`, "-path", `${Paths.config}/covers/*`, "-o", "-name", "library_600x900.jpg", "-o", "-name", "library_capsule.jpg", "-o", "-name", "*_library_600x900.jpg"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const found = {};
                 for (const path of text.trim().split("\n")) {
+                    const own = `${Paths.config}/covers/`;
+                    if (path.startsWith(own)) {
+                        const name = path.slice(own.length).replace(/^\/+/, "").replace(/\.(png|jpe?g)$/, "");
+                        if (name)
+                            found[name] = path;
+                        continue;
+                    }
                     const id = path.match(/librarycache\/+(\d+)[\/_]/)?.[1];
                     if (id && (!found[id] || path.endsWith("600x900.jpg")))
                         found[id] = path;
