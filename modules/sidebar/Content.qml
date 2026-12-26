@@ -58,7 +58,8 @@ Item {
             }
         }
 
-        StyledRect {
+        // Cuts the pages off at its rounded edge while they slide
+        ClipRect {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
