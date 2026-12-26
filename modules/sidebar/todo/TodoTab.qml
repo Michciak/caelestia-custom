@@ -239,6 +239,9 @@ Item {
                         StyledFlickable {
                             id: tabFlick
 
+                            // Scrolled through when there are too many lists (see sidebar/Content.qml)
+                            readonly property bool swipesSideways: contentWidth > width + 1
+
                             anchors.fill: parent
                             anchors.margins: Tokens.padding.extraSmall
                             contentWidth: tabRow.implicitWidth

@@ -85,6 +85,8 @@ Item {
                 interactive: false
 
                 WheelHandler {
+                    // Only mice by default
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                     onWheel: event => {
                         const max = Math.max(0, list.contentHeight - list.height);
                         list.contentY = Math.max(0, Math.min(max, list.contentY - (event.pixelDelta.y || event.angleDelta.y / 2)));

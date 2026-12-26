@@ -59,6 +59,9 @@ StyledRect {
     anchors.right: parent?.right
     implicitHeight: nonAnimHeight
 
+    // Its notifications are swiped away one by one while open (see Content.qml)
+    readonly property bool swipesSideways: expanded
+
     clip: true
     radius: Tokens.rounding.large
     color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
