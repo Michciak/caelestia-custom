@@ -300,10 +300,13 @@ ColumnLayout {
                         radius: Tokens.rounding.full
                         color: Colours.palette.m3onSurface
                         onClicked: {
-                            root.selected = day.model.date;
+                            // Copy the date first: switching the month redraws the grid, and this
+                            // cell then shows a different day (1 Jan in December's view = 29 Jan in January's)
+                            const d = new Date(day.model.date);
+                            root.selected = d;
                             if (!day.inMonth)
-                                root.month = new Date(day.model.date.getFullYear(), day.model.date.getMonth(), 1);
-                            root.dayClicked(day.model.date);
+                                root.month = new Date(d.getFullYear(), d.getMonth(), 1);
+                            root.dayClicked(d);
                         }
                     }
 
