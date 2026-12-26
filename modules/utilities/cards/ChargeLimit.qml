@@ -29,7 +29,7 @@ RowLayout {
 
             Layout.fillWidth: true
             implicitHeight: 40
-            radius: Tokens.rounding.medium
+            radius: Tokens.rounding.full
             color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
 
             // Past the limit, never filled
@@ -71,6 +71,8 @@ RowLayout {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 implicitWidth: parent.width * Math.min(1, root.charge / 100)
+                topRightRadius: Tokens.rounding.extraSmall
+                bottomRightRadius: Tokens.rounding.extraSmall
                 color: root.low ? Colours.palette.m3error : Colours.palette.m3primary
 
                 Behavior on implicitWidth {
@@ -80,7 +82,7 @@ RowLayout {
 
             RowLayout {
                 anchors.left: parent.left
-                anchors.leftMargin: Tokens.padding.medium
+                anchors.leftMargin: Tokens.padding.large
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Tokens.spacing.extraSmall
 
@@ -152,10 +154,10 @@ RowLayout {
 
         // The battery's terminal
         StyledRect {
-            implicitWidth: 5
-            implicitHeight: 16
-            topRightRadius: Tokens.rounding.small
-            bottomRightRadius: Tokens.rounding.small
+            implicitWidth: 4
+            implicitHeight: 14
+            topRightRadius: Tokens.rounding.extraSmall
+            bottomRightRadius: Tokens.rounding.extraSmall
             color: Colours.palette.m3outlineVariant
         }
     }
@@ -166,13 +168,13 @@ RowLayout {
         horizontalAlignment: Text.AlignRight
         text: `${root.limit}%`
         color: Colours.palette.m3primary
-        font: Tokens.font.body.medium
+        font: Tokens.font.label.large
 
         TextMetrics {
             id: widest
 
             text: "100%"
-            font: Tokens.font.body.medium
+            font: Tokens.font.label.large
         }
     }
 }

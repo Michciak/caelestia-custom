@@ -31,7 +31,7 @@ StyledRect {
     readonly property string geometry: chosenIpc ? `${chosenIpc.at[0]},${chosenIpc.at[1]} ${chosenIpc.size[0]}x${chosenIpc.size[1]}` : ""
 
     implicitHeight: Math.round(width * (screen ? screen.height / screen.width : 0.6) * 0.85)
-    radius: Tokens.rounding.medium
+    radius: Tokens.rounding.large
     color: Colours.palette.m3secondaryContainer
     clip: true
 

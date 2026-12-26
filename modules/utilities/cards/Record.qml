@@ -21,7 +21,7 @@ StyledRect {
     readonly property bool recording: Recorder.running
     readonly property bool expanded: props.openCard === "capture" && !recording
     readonly property bool video: props.captureMode === "video"
-    readonly property real nonAnimHeight: (recording ? controls : expanded ? open : tiles).implicitHeight + (expanded ? Tokens.padding.large : Tokens.padding.small) * 2
+    readonly property real nonAnimHeight: (recording ? controls : expanded ? open : tiles).implicitHeight + Tokens.padding.medium * 2
 
     function take(mode: string, target: string, geometry: string): void {
         // Out of the picture first, capture.sh waits for it
@@ -37,7 +37,7 @@ StyledRect {
 
     implicitHeight: nonAnimHeight
 
-    radius: Tokens.rounding.large
+    radius: Tokens.rounding.extraLarge
     color: Colours.tPalette.m3surfaceContainer
     clip: true
 
@@ -80,7 +80,6 @@ StyledRect {
         property bool showList
 
         shown: root.expanded
-        margin: Tokens.padding.large
 
         RowLayout {
             Layout.fillWidth: true
@@ -121,14 +120,29 @@ StyledRect {
 
                 anchors.left: parent.left
                 anchors.right: parent.right
-                visible: !open.showList
+                opacity: open.showList ? 0 : 1
+                visible: opacity > 0
                 screenState: root.screenState
                 target: Capture.options.target
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
             }
 
             Loader {
                 anchors.fill: parent
-                active: open.showList && root.expanded
+                active: (open.showList && root.expanded) || opacity > 0
+                enabled: open.showList
+                opacity: open.showList ? 1 : 0
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.DefaultEffects
+                    }
+                }
 
                 sourceComponent: RecordingList {
                     props: root.props
@@ -337,12 +351,11 @@ StyledRect {
     // One of the card's three looks, faded between
     component Face: ColumnLayout {
         required property bool shown
-        property real margin: Tokens.padding.small
 
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: margin
+        anchors.margins: Tokens.padding.medium
         spacing: Tokens.spacing.medium
         enabled: shown
         opacity: shown ? 1 : 0
@@ -366,8 +379,8 @@ StyledRect {
 
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        implicitHeight: tileLayout.implicitHeight + Tokens.padding.small * 2
-        radius: Tokens.rounding.medium
+        implicitHeight: tileLayout.implicitHeight + Tokens.padding.medium * 2
+        radius: Tokens.rounding.large
         color: tileColour
 
         StateLayer {
@@ -381,8 +394,8 @@ StyledRect {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: Tokens.padding.small
-            spacing: Tokens.spacing.small
+            anchors.margins: Tokens.padding.medium
+            spacing: Tokens.spacing.medium
 
             RowLayout {
                 Layout.fillWidth: true
@@ -391,7 +404,7 @@ StyledRect {
                 MaterialIcon {
                     text: tile.icon
                     color: tile.onTileColour
-                    fontStyle: Tokens.font.icon.medium
+                    fontStyle: Tokens.font.icon.small
                     fill: 1
                 }
 
@@ -417,10 +430,10 @@ StyledRect {
                         Layout.fillWidth: true
                         icon: modelData[1]
                         font: Tokens.font.icon.small
-                        padding: Tokens.padding.extraSmall
+                        implicitHeight: 36
                         inactiveColour: Colours.palette.m3surfaceContainer
                         inactiveOnColour: Colours.palette.m3onSurface
-                        defaultRadius: Tokens.rounding.small
+                        isRound: true
                         onClicked: root.take(tile.mode, modelData[0], "")
                     }
                 }
@@ -436,7 +449,7 @@ StyledRect {
 
         signal picked(value: string)
 
-        implicitHeight: row.implicitHeight + Tokens.padding.extraSmall
+        implicitHeight: 44
         radius: Tokens.rounding.full
         color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
 
@@ -446,7 +459,7 @@ StyledRect {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: Tokens.padding.extraSmall / 2
+            anchors.margins: Tokens.padding.extraSmall
             spacing: 0
 
             Repeater {
@@ -458,6 +471,7 @@ StyledRect {
 
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
+                    Layout.preferredHeight: 36
                     isRound: true
                     horizontalPadding: Tokens.padding.small
                     spacing: Tokens.spacing.extraSmall
@@ -477,6 +491,7 @@ StyledRect {
 
         Layout.fillWidth: true
         Layout.preferredWidth: 1
+        Layout.preferredHeight: 36
         isRound: true
         horizontalPadding: Tokens.padding.small
         spacing: Tokens.spacing.extraSmall

@@ -82,7 +82,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.topMargin: Tokens.spacing.medium
 
-        radius: Tokens.rounding.medium
+        radius: Tokens.rounding.large
         color: "transparent"
 
         Loader {

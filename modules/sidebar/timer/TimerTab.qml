@@ -21,8 +21,10 @@ Item {
     }
 
     StyledFlickable {
+        id: flick
+
         anchors.fill: parent
-        anchors.margins: Tokens.padding.large
+        anchors.margins: Tokens.padding.medium
         contentHeight: layout.implicitHeight
         clip: true
 
@@ -30,11 +32,13 @@ Item {
             id: layout
 
             width: parent.width
+            // The dial sits in the middle of what the modes leave
+            height: Math.max(implicitHeight, flick.height)
             spacing: Tokens.spacing.large
 
             StyledRect {
                 Layout.fillWidth: true
-                implicitHeight: modes.implicitHeight + Tokens.padding.extraSmall
+                implicitHeight: 44
                 radius: Tokens.rounding.full
                 color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
 
@@ -44,7 +48,7 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.margins: Tokens.padding.extraSmall / 2
+                    anchors.margins: Tokens.padding.extraSmall
                     spacing: 0
 
                     Repeater {
@@ -56,6 +60,7 @@ Item {
 
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
+                            Layout.preferredHeight: 36
                             isRound: true
                             // Marks the ones running out of sight
                             text: modelData[2] && !current ? `${modelData[1]} •` : modelData[1]
@@ -67,13 +72,28 @@ Item {
                 }
             }
 
+            Item {
+                Layout.fillHeight: true
+            }
+
             CircularProgress {
                 Layout.alignment: Qt.AlignHCenter
-                implicitSize: 200
+                implicitSize: 224
                 strokeWidth: 12
                 fgColour: root.mode === "focus" && Timers.data.focusPhase !== "work" ? Colours.palette.m3tertiary : Colours.palette.m3primary
                 // Once around a minute for the stopwatch
-                value: root.mode === "timer" ? Timers.timerLeft / Timers.timerTotal : root.mode === "focus" ? Timers.focusLeft / Timers.focusTotal : (Timers.watchTime % 60000) / 60000
+                readonly property real target: root.mode === "timer" ? Timers.timerLeft / Timers.timerTotal : root.mode === "focus" ? Timers.focusLeft / Timers.focusTotal : (Timers.watchTime % 60000) / 60000
+
+                value: target
+
+                Behavior on value {
+                    Anim {
+                        type: Anim.StandardSmall
+                    }
+                }
+                Behavior on fgColour {
+                    CAnim {}
+                }
 
                 ColumnLayout {
                     anchors.centerIn: parent
@@ -139,96 +159,135 @@ Item {
                 }
             }
 
-            // Lengths to choose from
-            RowLayout {
+            // What goes with each mode, in one place so that they fade over one another
+            Item {
+                id: sections
+
                 Layout.fillWidth: true
-                visible: root.mode === "timer" && Timers.timerIdle
-                spacing: Tokens.spacing.extraSmall
+                // At least that of the tallest fixed one, so that the dial stays put between modes
+                implicitHeight: children.reduce((h, c) => (c as Section)?.shown ? Math.max(h, c.implicitHeight) : h, 36 * 2 + Tokens.spacing.small)
 
-                Repeater {
-                    model: [1, 5, 10, 15, 30, 60]
-
-                    Choice {
-                        required property int modelData
-
-                        text: modelData
-                        current: Timers.data.timerMinutes === modelData
-                        onClicked: Timers.data.timerMinutes = modelData
-                    }
+                Behavior on implicitHeight {
+                    Anim {}
                 }
-            }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: root.mode === "focus"
-                spacing: Tokens.spacing.small
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Tokens.spacing.extraSmall
+                // Lengths to choose from
+                Section {
+                    shown: root.mode === "timer" && Timers.timerIdle
+                    columns: 6
 
                     Repeater {
-                        // Minutes of work and of break. Picking one starts over, so not while under way
-                        model: Timers.focusIdle ? [[25, 5], [45, 10], [60, 15]] : []
+                        model: [1, 5, 10, 15, 30, 60]
 
                         Choice {
-                            required property var modelData
+                            required property int modelData
 
-                            text: `${modelData[0]} / ${modelData[1]}`
-                            current: Timers.data.focusWork === modelData[0]
-                            onClicked: Timers.setFocusLengths(modelData[0], modelData[1])
+                            text: modelData
+                            current: Timers.data.timerMinutes === modelData
+                            onClicked: Timers.data.timerMinutes = modelData
                         }
                     }
                 }
 
-                IconTextButton {
-                    Layout.fillWidth: true
-                    icon: Timers.data.focusDnd ? "notifications_off" : "notifications"
-                    text: Timers.data.focusDnd ? Tr.tr("Quiet while working") : Tr.tr("Notifications stay on")
-                    isRound: true
-                    inactiveColour: Timers.data.focusDnd ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
-                    inactiveOnColour: Timers.data.focusDnd ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
-                    onClicked: {
-                        Timers.data.focusDnd = !Timers.data.focusDnd;
-                        Timers.updateDnd();
+                Section {
+                    shown: root.mode === "focus"
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        enabled: Timers.focusIdle
+                        opacity: enabled ? 1 : 0.4
+                        spacing: Tokens.spacing.extraSmall
+
+                        Behavior on opacity {
+                            Anim {
+                                type: Anim.DefaultEffects
+                            }
+                        }
+
+                        Repeater {
+                            // Minutes of work and of break. Picking one starts over, so not while under way
+                            model: [[25, 5], [45, 10], [60, 15]]
+
+                            Choice {
+                                required property var modelData
+
+                                text: `${modelData[0]} / ${modelData[1]}`
+                                current: Timers.data.focusWork === modelData[0]
+                                onClicked: Timers.setFocusLengths(modelData[0], modelData[1])
+                            }
+                        }
+                    }
+
+                    IconTextButton {
+                        Layout.fillWidth: true
+                        icon: Timers.data.focusDnd ? "notifications_off" : "notifications"
+                        text: Timers.data.focusDnd ? Tr.tr("Quiet while working") : Tr.tr("Notifications stay on")
+                        isRound: true
+                        inactiveColour: Timers.data.focusDnd ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
+                        inactiveOnColour: Timers.data.focusDnd ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        onClicked: {
+                            Timers.data.focusDnd = !Timers.data.focusDnd;
+                            Timers.updateDnd();
+                        }
+                    }
+                }
+
+                Section {
+                    shown: root.mode === "watch"
+
+                    Repeater {
+                        // Newest first
+                        model: Timers.data.laps.map((at, i, all) => [i + 1, at - (all[i - 1] ?? 0), at]).reverse()
+
+                        RowLayout {
+                            id: lap
+
+                            required property var modelData
+
+                            Layout.fillWidth: true
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: Tr.tr("Lap %1").arg(lap.modelData[0])
+                                color: Colours.palette.m3onSurfaceVariant
+                            }
+
+                            StyledText {
+                                text: Timers.format(lap.modelData[1], false)
+                            }
+
+                            StyledText {
+                                Layout.preferredWidth: 80
+                                horizontalAlignment: Text.AlignRight
+                                text: Timers.format(lap.modelData[2], false)
+                                color: Colours.palette.m3outline
+                            }
+                        }
                     }
                 }
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: root.mode === "watch"
-                spacing: Tokens.spacing.extraSmall
+            Item {
+                Layout.fillHeight: true
+            }
+        }
+    }
 
-                Repeater {
-                    // Newest first
-                    model: Timers.data.laps.map((at, i, all) => [i + 1, at - (all[i - 1] ?? 0), at]).reverse()
+    component Section: GridLayout {
+        required property bool shown
 
-                    RowLayout {
-                        id: lap
+        anchors.left: parent?.left
+        anchors.right: parent?.right
+        columns: 1
+        columnSpacing: Tokens.spacing.extraSmall
+        rowSpacing: Tokens.spacing.small
+        enabled: shown
+        opacity: shown ? 1 : 0
+        visible: opacity > 0
 
-                        required property var modelData
-
-                        Layout.fillWidth: true
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: Tr.tr("Lap %1").arg(lap.modelData[0])
-                            color: Colours.palette.m3onSurfaceVariant
-                        }
-
-                        StyledText {
-                            text: Timers.format(lap.modelData[1], false)
-                        }
-
-                        StyledText {
-                            Layout.preferredWidth: 80
-                            horizontalAlignment: Text.AlignRight
-                            text: Timers.format(lap.modelData[2], false)
-                            color: Colours.palette.m3outline
-                        }
-                    }
-                }
+        Behavior on opacity {
+            Anim {
+                type: Anim.DefaultEffects
             }
         }
     }
@@ -240,6 +299,7 @@ Item {
         Layout.preferredWidth: 1
         isRound: true
         horizontalPadding: Tokens.padding.extraSmall
+        implicitHeight: 36
         inactiveColour: current ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
         inactiveOnColour: current ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
     }

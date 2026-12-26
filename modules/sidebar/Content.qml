@@ -15,6 +15,9 @@ Item {
     required property Props props
     required property ScreenState screenState
 
+    readonly property var tabs: ["notifs", "todo", "timer", "shelf"]
+    readonly property int tabIndex: Math.max(0, tabs.indexOf(screenState.sidebarTab))
+
     ColumnLayout {
         id: layout
 
@@ -54,39 +57,43 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            radius: Tokens.rounding.large
+            radius: Tokens.rounding.extraLarge
             color: Colours.tPalette.m3surfaceContainerLow
 
-            NotifDock {
-                objectName: "sidebarNotifications"
+            // Always there: it also puts away the popups of what it lists
+            Page {
+                tab: "notifs"
+                active: true
 
-                visible: !["todo", "timer", "shelf"].includes(root.screenState.sidebarTab)
-                props: root.props
-                screenState: root.screenState
+                sourceComponent: Item {
+                    NotifDock {
+                        objectName: "sidebarNotifications"
+
+                        props: root.props
+                        screenState: root.screenState
+                    }
+                }
             }
 
-            Loader {
-                anchors.fill: parent
-                active: root.screenState.sidebarTab === "timer"
+            Page {
+                tab: "todo"
 
-                sourceComponent: TimerTab {}
-            }
-
-            Loader {
-                anchors.fill: parent
-                active: root.screenState.sidebarTab === "shelf"
-
-                sourceComponent: ShelfTab {
+                sourceComponent: TodoTab {
+                    open: root.screenState.sidebar
                     screenState: root.screenState
                 }
             }
 
-            Loader {
-                anchors.fill: parent
-                active: root.screenState.sidebarTab === "todo"
+            Page {
+                tab: "timer"
 
-                sourceComponent: TodoTab {
-                    open: root.screenState.sidebar
+                sourceComponent: TimerTab {}
+            }
+
+            Page {
+                tab: "shelf"
+
+                sourceComponent: ShelfTab {
                     screenState: root.screenState
                 }
             }
@@ -101,21 +108,57 @@ Item {
         }
     }
 
+    // Built in the background, as doing it at once holds up the frame the animation starts on. Fades in once it is
+    // there, coming from the side its tab is on
+    component Page: Loader {
+        id: page
+
+        required property string tab
+        readonly property int index: root.tabs.indexOf(tab)
+        readonly property bool current: index === root.tabIndex
+        readonly property bool shown: current && status === Loader.Ready
+
+        width: parent.width
+        height: parent.height
+        x: current ? 0 : (index < root.tabIndex ? -1 : 1) * Tokens.padding.extraLarge
+        asynchronous: true
+        active: current || opacity > 0
+        enabled: current
+        opacity: shown ? 1 : 0
+        visible: current || opacity > 0
+
+        Behavior on x {
+            Anim {}
+        }
+
+        Behavior on opacity {
+            Anim {
+                type: page.shown ? Anim.DefaultEffects : Anim.FastEffects
+            }
+        }
+    }
+
     // The open one with its name, the others only an icon
     component Tab: IconTextButton {
         id: tabButton
 
         required property string tab
         readonly property bool current: root.screenState.sidebarTab === tab
+        property real openness: current ? 1 : 0
 
         Layout.fillWidth: true
-        Layout.preferredWidth: current ? 3 : 1
+        Layout.preferredWidth: 10 + 20 * openness
+        Layout.preferredHeight: 40
         isRound: true
         verticalPadding: Tokens.padding.small
-        spacing: current ? Tokens.spacing.small : 0
-        label.visible: current
+        spacing: Tokens.spacing.small * labelReveal
+        labelReveal: Math.max(0, Math.min(1, openness))
         inactiveColour: current ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainerLow
         inactiveOnColour: current ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
         onClicked: root.screenState.sidebarTab = tab
+
+        Behavior on openness {
+            Anim {}
+        }
     }
 }

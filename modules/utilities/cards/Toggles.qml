@@ -41,7 +41,7 @@ StyledRect {
 
     implicitHeight: layout.implicitHeight + Tokens.padding.medium * 2
 
-    radius: Tokens.rounding.large
+    radius: Tokens.rounding.extraLarge
     color: Colours.tPalette.m3surfaceContainer
 
     ColumnLayout {
@@ -72,7 +72,8 @@ StyledRect {
         property alias model: repeater.model
 
         Layout.fillWidth: true
-        spacing: Tokens.spacing.small
+        // Leaves the six of them as wide as they are high
+        spacing: Tokens.spacing.medium
 
         Repeater {
             id: repeater
@@ -178,5 +179,6 @@ StyledRect {
         isToggle: true
         isRound: true
         shapeMorph: true
+        checkedRadius: Tokens.rounding.large
     }
 }

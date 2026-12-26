@@ -208,13 +208,15 @@ TextFieldBase {
                 readonly property real outlineGap: placeholder.width * root.smallFontScale + root.Tokens.spacing.extraSmall * 2
                 property real outlineGapScale: root.activeFocus || root.text ? 1 : 0
                 readonly property real inset: strokeWidth / 2
+                // A little before the label, whatever the radius
+                readonly property real gapStart: inset + root.horizontalPadding - root.Tokens.spacing.extraSmall * 2
 
                 strokeWidth: root.activeFocus ? 2 : 1
                 strokeColor: root.isError ? Colours.palette.m3error : (root.activeFocus ? Colours.palette.m3primary : Colours.palette.m3outline)
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
 
-                startX: path.inset + root.horizontalPadding - root.clampedRadius + path.outlineGap * (1 - path.outlineGapScale) / 2 + path.outlineGap * path.outlineGapScale
+                startX: path.gapStart + path.outlineGap * (1 - path.outlineGapScale) / 2 + path.outlineGap * path.outlineGapScale
 
                 PathLine {
                     x: bg.width - path.inset - root.clampedRadius
@@ -256,7 +258,7 @@ TextFieldBase {
                     radiusY: root.clampedRadius
                 }
                 PathLine {
-                    x: path.inset + root.horizontalPadding - root.clampedRadius + path.outlineGap * (1 - path.outlineGapScale) / 2
+                    x: path.gapStart + path.outlineGap * (1 - path.outlineGapScale) / 2
                 }
 
                 Behavior on outlineGapScale {

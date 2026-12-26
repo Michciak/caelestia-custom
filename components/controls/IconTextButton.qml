@@ -10,6 +10,8 @@ ButtonBase {
     property alias icon: iconLabel.text
     property alias text: label.text
     property alias spacing: row.spacing
+    // How much of the text is there, 0 leaves only the icon
+    property real labelReveal: 1
 
     readonly property alias iconLabel: iconLabel
     readonly property alias label: label
@@ -69,6 +71,10 @@ ButtonBase {
 
             Layout.alignment: Qt.AlignVCenter
             Layout.topMargin: 1
+            Layout.preferredWidth: root.labelReveal < 1 ? implicitWidth * root.labelReveal : -1
+            visible: root.labelReveal > 0
+            opacity: root.labelReveal
+            clip: root.labelReveal < 1
             color: root.onColour
             font: root.font
         }

@@ -32,7 +32,7 @@ StyledRect {
 
     implicitHeight: nonAnimHeight
 
-    radius: Tokens.rounding.large
+    radius: compact ? Tokens.rounding.extraLarge : Tokens.rounding.large
     color: Colours.tPalette.m3surfaceContainer
     clip: true
 
@@ -43,24 +43,25 @@ StyledRect {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: root.compact ? Tokens.padding.small : Tokens.padding.large
-        anchors.leftMargin: root.compact ? Tokens.padding.medium : Tokens.padding.large
+        anchors.leftMargin: root.compact ? Tokens.padding.small : Tokens.padding.large
         spacing: root.compact ? Tokens.spacing.small : Tokens.spacing.medium
 
         StyledRect {
             implicitWidth: implicitHeight
-            implicitHeight: icon.implicitHeight + (root.compact ? 0 : Tokens.padding.large)
+            implicitHeight: root.compact ? 40 : icon.implicitHeight + Tokens.padding.large
 
             radius: Tokens.rounding.full
-            color: root.compact ? "transparent" : KeepAwake.active ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
+            color: root.compact && !KeepAwake.active ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : KeepAwake.active ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
 
             MaterialIcon {
                 id: icon
 
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 1
                 animate: true
                 text: KeepAwake.preventLock ? "lock_clock" : "coffee"
-                color: root.compact ? (KeepAwake.active ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant) : KeepAwake.active ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
-                fontStyle: root.compact ? Tokens.font.icon.medium : Tokens.font.icon.large
+                color: root.compact && !KeepAwake.active ? Colours.palette.m3onSurfaceVariant : KeepAwake.active ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
+                fontStyle: root.compact ? Tokens.font.icon.small : Tokens.font.icon.large
             }
         }
 
@@ -216,13 +217,14 @@ StyledRect {
         readonly property bool selected: KeepAwake.mode === stage.modelData.mode
 
         implicitWidth: implicitHeight + (root.compact ? Tokens.padding.small : 0)
-        implicitHeight: icon.implicitHeight + (root.compact ? Tokens.padding.extraSmall : Tokens.padding.small) * 2
+        implicitHeight: root.compact ? 36 : icon.implicitHeight + Tokens.padding.small * 2
         radius: Tokens.rounding.full
 
         MaterialIcon {
             id: icon
 
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 1
             text: stage.modelData.icon
             color: stage.selected ? (KeepAwake.active ? Colours.palette.m3onSecondary : Colours.palette.m3onPrimary) : Colours.palette.m3onSurfaceVariant
             fill: stage.selected ? 1 : 0

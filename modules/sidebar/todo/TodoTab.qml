@@ -204,7 +204,7 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Tokens.padding.large
+        anchors.margins: Tokens.padding.medium
         spacing: Tokens.spacing.medium
 
         // the lists as pills in one track, the one on show saying how far through it
@@ -234,9 +234,7 @@ Item {
                         implicitWidth: tabFlick.contentWidth + Tokens.padding.extraSmall * 2
                         implicitHeight: tabRow.implicitHeight + Tokens.padding.extraSmall * 2
                         radius: Tokens.rounding.full
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Colours.palette.m3outlineVariant
+                        color: Colours.tPalette.m3surfaceContainerHigh
 
                         StyledFlickable {
                             id: tabFlick
@@ -256,7 +254,9 @@ Item {
                             StyledRect {
                                 id: goop
 
-                                readonly property Item target: tabRep.count > 0 ? tabRep.itemAt(Math.max(0, Todo.lists.findIndex(l => l.id === root.selectedListId))) : null
+                                // Tabs are made in the background, after the count of them is known
+                                property int made
+                                readonly property Item target: made > 0 && tabRep.count > 0 ? tabRep.itemAt(Math.max(0, Todo.lists.findIndex(l => l.id === root.selectedListId))) : null
                                 readonly property real targetLeft: target ? tabRow.x + target.x + target.shift : 0
                                 readonly property real targetRight: target ? targetLeft + target.width : 0
                                 property real edgeL: targetLeft
@@ -324,6 +324,7 @@ Item {
                                     id: tabRep
 
                                     model: Todo.lists
+                                    onItemAdded: goop.made++
 
                                     StyledRect {
                                         id: tab
@@ -349,7 +350,7 @@ Item {
                                         property real shownShift: shift
 
                                         implicitWidth: tabLabel.implicitWidth + Tokens.padding.large * 2
-                                        implicitHeight: tabLabel.implicitHeight + Tokens.padding.small * 2
+                                        implicitHeight: 36
                                         radius: Tokens.rounding.full
                                         color: "transparent"
                                         z: dragged ? 2 : 0
@@ -516,6 +517,11 @@ Item {
                         id: listField
 
                         Layout.fillWidth: true
+                        Layout.preferredHeight: 44
+                        verticalPadding: Tokens.padding.medium
+                        horizontalPadding: 30
+                        leftPadding: Tokens.padding.large
+                        radius: Tokens.rounding.full
                         placeholderText: root.renamingListId !== "" ? Tr.tr("New name") : Tr.tr("List name")
 
                         onAccepted: {
@@ -585,7 +591,7 @@ Item {
                             isRound: true
                             font: Tokens.font.label.medium
                             horizontalPadding: Tokens.padding.medium
-                            verticalPadding: Tokens.padding.extraSmall
+                            implicitHeight: 32
                             inactiveColour: current ? Colours.palette.m3secondaryContainer : "transparent"
                             inactiveOnColour: current ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
                             onClicked: root.filter = modelData[0]
@@ -598,7 +604,7 @@ Item {
                 icon: "edit"
                 isRound: true
                 font: Tokens.font.icon.small
-                implicitHeight: filterRow.implicitHeight
+                implicitHeight: 32
                 inactiveColour: Colours.tPalette.m3surfaceContainerHigh
                 inactiveOnColour: Colours.palette.m3onSurfaceVariant
                 onClicked: root.startRename(root.selectedListId)
@@ -618,7 +624,7 @@ Item {
                 icon: "delete"
                 isRound: true
                 font: Tokens.font.icon.small
-                implicitHeight: filterRow.implicitHeight
+                implicitHeight: 32
                 inactiveColour: Colours.palette.m3errorContainer
                 inactiveOnColour: Colours.palette.m3onErrorContainer
 
@@ -1743,6 +1749,11 @@ Item {
                 id: addField
 
                 Layout.fillWidth: true
+                Layout.preferredHeight: 48
+                verticalPadding: Tokens.padding.medium
+                horizontalPadding: 32
+                leftPadding: leadingOffset + Tokens.spacing.small
+                radius: Tokens.rounding.full
                 leadingIcon: "add"
                 placeholderText: root.addKind === "note" ? Tr.tr("Add a note") : Tr.tr("Add a task")
 
@@ -1760,6 +1771,7 @@ Item {
                 icon: root.addKind === "note" ? "sticky_note_2" : "check_circle"
                 type: IconButton.Tonal
                 isRound: true
+                implicitHeight: 48
                 label.animate: true
                 onClicked: {
                     root.newKind = root.newKind === "note" ? "task" : "note";
@@ -1814,8 +1826,8 @@ Item {
         type: TextButton.Tonal
         isRound: true
         font: Tokens.font.label.medium
-        horizontalPadding: Tokens.padding.smaller ?? Tokens.padding.small
-        verticalPadding: Tokens.padding.extraSmall
+        horizontalPadding: Tokens.padding.medium
+        implicitHeight: 32
         spacing: Tokens.spacing.extraSmall
         inactiveColour: Colours.tPalette.m3surfaceContainerHigh
         inactiveOnColour: Colours.palette.m3onSurfaceVariant
