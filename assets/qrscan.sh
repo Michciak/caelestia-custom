@@ -3,7 +3,7 @@
 # The QR & barcode scanner plugin. Decodes every QR code and barcode
 # in a capture of a screen region with zbarimg (the zbar package). The shell picks
 # the region with its own region picker and passes the capture as the first
-# argument (see modules/areapicker/AreaPicker.qml).
+# argument (see daemons/CaptureTools.qml).
 # What it does with the result is the plugin's action setting: "copy" (the
 # default) puts it on the clipboard, and "open" hands it to the desktop's own
 # handler, falling back to a copy when nothing will open it. Backs the

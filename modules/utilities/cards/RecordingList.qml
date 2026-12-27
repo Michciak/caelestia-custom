@@ -6,11 +6,11 @@ import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Models
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.services
-import qs.utils
 
 ColumnLayout {
     id: root
@@ -27,7 +27,7 @@ ColumnLayout {
         id: list
 
         model: FileSystemModel {
-            path: root.videos ? Paths.recsdir : Capture.shotsDir
+            path: root.videos ? LibConfig.recordingsDir : Capture.shotsDir
             nameFilters: root.videos ? ["recording_*.mp4"] : ["*.png"]
             sortReverse: true
         }
@@ -68,7 +68,7 @@ ColumnLayout {
                     const timeStr = Tr.formatDateTime(date, Units.twelveHourClock ? "h:mm a" : "hh:mm");
                     return `${dateStr}, ${timeStr}`;
                 }
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 elide: Text.ElideRight
             }
 
@@ -95,8 +95,8 @@ ColumnLayout {
             IconButton {
                 icon: "delete_forever"
                 type: IconButton.Text
-                label.color: Colours.palette.m3error
-                stateLayer.color: Colours.palette.m3error
+                label.color: Colours.palette.error
+                stateLayer.color: Colours.palette.error
                 onClicked: root.props.recordingConfirmDelete = recording.modelData.path
             }
         }
@@ -145,12 +145,12 @@ ColumnLayout {
                     MaterialIcon {
                         Layout.alignment: Qt.AlignHCenter
                         text: "scan_delete"
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
                     }
 
                     StyledText {
                         text: root.videos ? Tr.tr("No recordings yet") : Tr.tr("No screenshots yet")
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
                     }
                 }
             }

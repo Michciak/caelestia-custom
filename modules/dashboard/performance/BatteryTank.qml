@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.services
@@ -19,7 +20,7 @@ ClipRect {
         UPowerDeviceState.PendingCharge
     ].includes(UPower.displayDevice.state)
 
-    color: Colours.palette.m3secondaryContainer
+    color: Colours.palette.secondaryContainer
     radius: Tokens.rounding.large
 
     implicitWidth: Config.dashboard.performance.showCpu || (Config.dashboard.performance.showGpu && Gpu.type !== GpuType.None) || Config.dashboard.performance.showStorage || Config.dashboard.performance.showMemory ? Tokens.sizes.dashboard.perfBattWidth : Tokens.sizes.dashboard.perfBattWidthSingle
@@ -35,9 +36,9 @@ ClipRect {
         anchors.fill: parent
         anchors.margins: Tokens.padding.medium
 
-        accentColour: Colours.palette.m3primary
-        textColour: Colours.palette.m3onSurface
-        subTextColour: Colours.palette.m3onSurfaceVariant
+        accentColour: Colours.palette.primary
+        textColour: Colours.palette.onSurface
+        subTextColour: Colours.palette.onSurfaceVariant
     }
 
     StyledRect {
@@ -46,7 +47,7 @@ ClipRect {
         anchors.bottom: parent.bottom
         implicitHeight: parent.height * root.animPerc
 
-        color: Colours.palette.m3secondary
+        color: Colours.palette.secondary
         radius: Tokens.rounding.extraSmall
         clip: true
 
@@ -57,9 +58,9 @@ ClipRect {
             anchors.margins: layout.anchors.margins
             height: layout.height
 
-            accentColour: Colours.palette.m3primaryContainer
-            textColour: Colours.palette.m3onSecondary
-            subTextColour: Colours.palette.m3secondaryContainer
+            accentColour: Colours.palette.primaryContainer
+            textColour: Colours.palette.onSecondary
+            subTextColour: Colours.palette.secondaryContainer
         }
     }
 

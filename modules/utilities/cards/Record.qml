@@ -5,9 +5,10 @@ import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
+import Caelestia.Services
 import qs.components
 import qs.components.controls
-import qs.components.misc
 import qs.services
 
 // Screenshots and recordings. Folded, two tiles that start any capture in one click. Clicking a tile itself opens
@@ -38,10 +39,10 @@ StyledRect {
     implicitHeight: nonAnimHeight
 
     radius: Tokens.rounding.extraLarge
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.surfaceContainer
     clip: true
 
-    Ref {
+    ServiceRef {
         service: Recorder
     }
 
@@ -59,16 +60,16 @@ StyledRect {
                 mode: "photo"
                 icon: "photo_camera"
                 title: Tr.tr("Screenshot")
-                tileColour: Colours.palette.m3primaryContainer
-                onTileColour: Colours.palette.m3onPrimaryContainer
+                tileColour: Colours.palette.primaryContainer
+                onTileColour: Colours.palette.onPrimaryContainer
             }
 
             Tile {
                 mode: "video"
                 icon: "videocam"
                 title: Tr.tr("Record")
-                tileColour: Colours.palette.m3secondaryContainer
-                onTileColour: Colours.palette.m3onSecondaryContainer
+                tileColour: Colours.palette.secondaryContainer
+                onTileColour: Colours.palette.onSecondaryContainer
             }
         }
     }
@@ -232,7 +233,7 @@ StyledRect {
                 radius: Tokens.rounding.full
                 color: "transparent"
                 border.width: 3
-                border.color: Colours.palette.m3onSurface
+                border.color: Colours.palette.onSurface
 
                 StyledRect {
                     anchors.centerIn: parent
@@ -240,12 +241,12 @@ StyledRect {
                     implicitHeight: parent.height - 12
                     radius: Tokens.rounding.full
                     scale: press.pressed ? 0.88 : 1
-                    color: root.video ? Colours.palette.m3error : Colours.palette.m3onSurface
+                    color: root.video ? Colours.palette.error : Colours.palette.onSurface
 
                     StateLayer {
                         id: press
 
-                        color: root.video ? Colours.palette.m3onError : Colours.palette.m3surface
+                        color: root.video ? Colours.palette.onError : Colours.palette.surface
                         onClicked: root.take(root.props.captureMode, Capture.options.target, finder.geometry)
                     }
 
@@ -285,7 +286,7 @@ StyledRect {
                 implicitWidth: implicitHeight
                 implicitHeight: Tokens.font.body.medium.pointSize
                 radius: Tokens.rounding.full
-                color: Recorder.paused ? Colours.palette.m3outline : Colours.palette.m3error
+                color: Recorder.paused ? Colours.palette.outline : Colours.palette.error
 
                 SequentialAnimation on opacity {
                     running: root.recording && !Recorder.paused
@@ -320,7 +321,7 @@ StyledRect {
                 StyledText {
                     Layout.fillWidth: true
                     text: Recorder.paused ? Tr.trCtx("Paused", "recorder state") : Tr.trCtx("Recording", "recorder state")
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                     animate: true
                 }
@@ -337,9 +338,9 @@ StyledRect {
             IconButton {
                 icon: "stop"
                 isRound: true
-                inactiveColour: Colours.palette.m3error
-                inactiveOnColour: Colours.palette.m3onError
-                onClicked: Recorder.stop()
+                inactiveColour: Colours.palette.error
+                inactiveOnColour: Colours.palette.onError
+                onClicked: Recorder.stopRecording()
             }
         }
     }
@@ -431,8 +432,8 @@ StyledRect {
                         icon: modelData[1]
                         font: Tokens.font.icon.small
                         implicitHeight: 36
-                        inactiveColour: Colours.palette.m3surfaceContainer
-                        inactiveOnColour: Colours.palette.m3onSurface
+                        inactiveColour: Colours.palette.surfaceContainer
+                        inactiveOnColour: Colours.palette.onSurface
                         isRound: true
                         onClicked: root.take(tile.mode, modelData[0], "")
                     }
@@ -451,7 +452,7 @@ StyledRect {
 
         implicitHeight: 44
         radius: Tokens.rounding.full
-        color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+        color: Colours.layer(Colours.palette.surfaceContainerHighest, 2)
 
         RowLayout {
             id: row
@@ -477,8 +478,8 @@ StyledRect {
                     spacing: Tokens.spacing.extraSmall
                     icon: modelData.icon
                     text: modelData.text
-                    inactiveColour: isCurrent ? Colours.palette.m3primary : "transparent"
-                    inactiveOnColour: isCurrent ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                    inactiveColour: isCurrent ? Colours.palette.primary : "transparent"
+                    inactiveOnColour: isCurrent ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
                     onClicked: segments.picked(modelData.value)
                 }
             }
@@ -495,8 +496,8 @@ StyledRect {
         isRound: true
         horizontalPadding: Tokens.padding.small
         spacing: Tokens.spacing.extraSmall
-        inactiveColour: Capture.options[key] ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
-        inactiveOnColour: Capture.options[key] ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3outline
+        inactiveColour: Capture.options[key] ? Colours.palette.secondaryContainer : Colours.layer(Colours.palette.surfaceContainerHigh, 2)
+        inactiveOnColour: Capture.options[key] ? Colours.palette.onSecondaryContainer : Colours.palette.outline
         onClicked: Capture.options[key] = !Capture.options[key]
     }
 }

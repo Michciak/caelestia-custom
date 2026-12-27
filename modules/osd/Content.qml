@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -48,14 +49,14 @@ Item {
 		    width: Tokens.sizes.osd.sliderWidth
 		    height: Tokens.sizes.osd.sliderWidth
 
-		    color: Colours.palette.m3inverseSurface
+		    color: Colours.palette.inverseSurface
 		    radius: Tokens.rounding.full
 
 		    MaterialIcon {
  		        anchors.centerIn: parent
 
 		        text: Icons.getMicVolumeIcon(root.sourceVolume, root.sourceMuted)
-		        color: Colours.palette.m3inverseOnSurface
+		        color: Colours.palette.inverseOnSurface
 		        font: Tokens.font.icon.medium
 		        enabled: false
 		    }

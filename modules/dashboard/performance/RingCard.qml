@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
-import qs.services
 import qs.utils
 
 // Compact gauge card: title, a ring with the usage and one detail line inside,
@@ -22,7 +22,7 @@ StyledRect {
 
     signal actionClicked
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.surfaceContainer
     radius: Tokens.rounding.extraLarge
 
     implicitWidth: Math.max(185, ring.implicitWidth + Tokens.padding.large * 2, header.implicitWidth + Tokens.padding.large * 2)
@@ -98,7 +98,7 @@ StyledRect {
                     visible: root.detail !== ""
                     text: root.detail
                     font: Tokens.font.body.small
-                    color: root.alert ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
+                    color: root.alert ? Colours.palette.error : Colours.palette.onSurfaceVariant
                 }
             }
         }
@@ -110,7 +110,7 @@ StyledRect {
             text: root.caption
             elide: Text.ElideRight
             font: Tokens.font.body.small
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
         }
     }
 }

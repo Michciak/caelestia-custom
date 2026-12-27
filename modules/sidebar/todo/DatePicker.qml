@@ -5,9 +5,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
-import qs.services
 
 // A calendar and a time, picked together: day by tapping a grid, hour/minute by two small steppers.
 // Unlike the dashboard's Calendar this keeps its own month in view rather than a shared shell-wide
@@ -78,7 +78,7 @@ ColumnLayout {
             horizontalAlignment: Text.AlignHCenter
             text: model.shortName
             font: Tokens.font.body.builders.small.weight(Font.Medium).build()
-            color: Colours.palette.m3outline
+            color: Colours.palette.outline
         }
     }
 
@@ -105,7 +105,7 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 1
                 radius: Tokens.rounding.full
-                color: dayItem.selected ? Colours.palette.m3primary : "transparent"
+                color: dayItem.selected ? Colours.palette.primary : "transparent"
 
                 Behavior on color {
                     CAnim {}
@@ -114,7 +114,7 @@ ColumnLayout {
 
             StateLayer {
                 radius: height / 2
-                color: dayItem.selected ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                color: dayItem.selected ? Colours.palette.onPrimary : Colours.palette.onSurface
                 onClicked: root.setDay(dayItem.model.date)
             }
 
@@ -123,7 +123,7 @@ ColumnLayout {
 
                 anchors.centerIn: parent
                 text: grid.locale.toString(dayItem.model.day)
-                color: dayItem.selected ? Colours.palette.m3onPrimary : dayItem.model.month === grid.month ? Colours.palette.m3onSurface : Colours.palette.m3outline
+                color: dayItem.selected ? Colours.palette.onPrimary : dayItem.model.month === grid.month ? Colours.palette.onSurface : Colours.palette.outline
                 font: Tokens.font.body.small
             }
         }

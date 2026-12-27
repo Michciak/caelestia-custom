@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell.Services.UPower
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
-import qs.services
 
 Item {
     id: root
@@ -19,7 +19,7 @@ Item {
         UPowerDeviceState.FullyCharged,
         UPowerDeviceState.PendingCharge
     ].includes(UPower.displayDevice.state)
-    readonly property color indicatorColour: !UPower.onBattery || charge > 0.2 ? colour : Colours.palette.m3error
+    readonly property color indicatorColour: !UPower.onBattery || charge > 0.2 ? colour : Colours.palette.error
     readonly property real diameter: Math.min(32, Tokens.sizes.bar.innerWidth - 4)
 
     implicitWidth: hasBattery ? diameter : fallback.implicitWidth
@@ -38,7 +38,7 @@ Item {
 
             ShapePath {
                 strokeWidth: 3
-                strokeColor: Colours.palette.m3outlineVariant
+                strokeColor: Colours.palette.outlineVariant
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
 
@@ -84,7 +84,7 @@ Item {
             height: width
             radius: width / 2
             visible: root.charging
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
 
             MaterialIcon {
                 anchors.centerIn: parent

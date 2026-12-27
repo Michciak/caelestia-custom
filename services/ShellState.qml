@@ -9,9 +9,6 @@ import qs.services
 Singleton {
     property ShellRoot shellRoot
 
-    // Asks the area picker for a region to hand to assets/<tool>.sh
-    signal regionToolRequested(tool: string)
-
     function anySidebarOpen(): bool {
         return states.instances.some(s => s.sidebar);
     }

@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
-import qs.services
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.utilities.cards
 
@@ -131,7 +131,7 @@ Item {
                 height: Math.max(0, devices.panelHeight - layout.spacing)
                 visible: height > 0
                 radius: Tokens.rounding.extraLarge
-                color: Colours.tPalette.m3surfaceContainer
+                color: Colours.tPalette.surfaceContainer
                 clip: true
 
                 Panel {

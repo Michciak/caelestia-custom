@@ -3,11 +3,13 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Caelestia.Scheme
+import Caelestia.Services
 import qs.services
 import qs.utils
 
 // Options for the capture card, and the start of a screenshot or recording (assets/capture.sh).
-// Whether something is being recorded is up to Recorder.
+// Recorder sees recordings started this way by the state file the script writes.
 Singleton {
     id: root
 
@@ -27,14 +29,9 @@ Singleton {
             EDIT: flag(options.edit),
             DELAY: options.delay ? "3" : "0",
             SHOTS: shotsDir,
-            ACCENT: Colours.palette.m3primary.toString().slice(-6)
+            ACCENT: Colours.palette.primary.toString().slice(-6)
         };
-        const command = ["env", ...Object.entries(env).map(([k, v]) => `${k}=${v}`), "bash", Quickshell.shellPath("assets/capture.sh")];
-
-        if (mode === "video")
-            Recorder.startWith(command);
-        else
-            Quickshell.execDetached(command);
+        Quickshell.execDetached(["env", ...Object.entries(env).map(([k, v]) => `${k}=${v}`), "bash", Quickshell.shellPath("assets/capture.sh")]);
     }
 
     FileView {

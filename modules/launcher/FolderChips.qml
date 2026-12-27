@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
-import qs.services
 import qs.modules.launcher.services
 
 // Row of folder shortcuts above the launcher's search bar
@@ -36,7 +36,7 @@ ListView {
         implicitWidth: content.implicitWidth + Tokens.padding.large * 2
         implicitHeight: root.implicitHeight
         radius: Tokens.rounding.full
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
 
         StateLayer {
             radius: chip.radius
@@ -52,7 +52,7 @@ ListView {
             MaterialIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 text: chip.modelData.icon
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
                 fontStyle: Tokens.font.icon.medium
             }
 
@@ -66,7 +66,7 @@ ListView {
                 anchors.verticalCenter: parent.verticalCenter
                 text: chip.modelData.items.length
                 font: Tokens.font.body.small
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
             }
         }
     }

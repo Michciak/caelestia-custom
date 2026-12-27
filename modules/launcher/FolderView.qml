@@ -5,11 +5,11 @@ import Quickshell
 import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.components.effects
-import qs.services
 import qs.modules.launcher.services
 
 // Inside of a launcher folder: header with a back button, then a list or a
@@ -86,7 +86,7 @@ Item {
         highlightFollowsCurrentItem: false
         highlight: StyledRect {
             radius: Tokens.rounding.large
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
             opacity: 0.08
 
             y: list.currentItem?.y ?? 0
@@ -141,7 +141,7 @@ Item {
                     width: parent.width
                     text: line.modelData.comment
                     font: Tokens.font.body.small
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     elide: Text.ElideRight
                 }
             }
@@ -231,7 +231,7 @@ Item {
                 width: row.coverWidth
                 height: row.coverHeight
                 radius: Tokens.rounding.large
-                color: Colours.tPalette.m3surfaceContainerHigh
+                color: Colours.tPalette.surfaceContainerHigh
 
                 // No cover art: show the app icon instead
                 IconImage {
@@ -305,7 +305,7 @@ Item {
             anchors.leftMargin: Tokens.spacing.medium
             anchors.verticalCenter: parent.verticalCenter
             text: root.folder?.icon ?? ""
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
             fontStyle: Tokens.font.icon.medium
         }
 
@@ -325,7 +325,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: Tr.trN("%n item", "%n items", root.folder?.items.length ?? 0)
             font: Tokens.font.body.small
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
         }
     }
 }

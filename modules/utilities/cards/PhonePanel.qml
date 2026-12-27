@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.misc
@@ -36,7 +37,7 @@ ColumnLayout {
             implicitHeight: deviceLayout.implicitHeight + Tokens.padding.medium * 2
 
             radius: Tokens.rounding.large
-            color: drop.containsDrag ? Colours.palette.m3primaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
+            color: drop.containsDrag ? Colours.palette.primaryContainer : Colours.layer(Colours.palette.surfaceContainerHigh, 2)
 
             Connections {
                 function onShared(id: string): void {
@@ -80,7 +81,7 @@ ColumnLayout {
                     MaterialIcon {
                         animate: true
                         text: drop.containsDrag ? "file_download" : device.sent ? "check" : device.info.type === "tablet" ? "tablet_android" : ["desktop", "laptop"].includes(device.info.type) ? "computer" : "smartphone"
-                        color: device.sent ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                        color: device.sent ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                     }
 
                     StyledText {
@@ -92,14 +93,14 @@ ColumnLayout {
                     MaterialIcon {
                         visible: (device.info.battery ?? -1) >= 0
                         text: Icons.getBatteryIcon((device.info.battery ?? 0) / 100, device.info.charging ?? false)
-                        color: (device.info.battery ?? 100) < 20 && !device.info.charging ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
+                        color: (device.info.battery ?? 100) < 20 && !device.info.charging ? Colours.palette.error : Colours.palette.onSurfaceVariant
                         fontStyle: Tokens.font.icon.small
                     }
 
                     StyledText {
                         visible: (device.info.battery ?? -1) >= 0
                         text: `${device.info.battery}%`
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         font: Tokens.font.body.small
                     }
                 }
@@ -153,7 +154,7 @@ ColumnLayout {
                     visible: !device.info.paired && (device.info.pairState ?? 0) > 0 && !!device.info.key
                     // TRANSLATORS: %1 = a short code shown on both devices
                     text: Tr.tr("Check that both show %1").arg(device.info.key ?? "")
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                 }
 

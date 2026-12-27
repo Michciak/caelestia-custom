@@ -1,8 +1,9 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Caelestia
 import Caelestia.Config
+import Caelestia.Scheme
+import Caelestia.State
 import qs.components.misc
 import qs.services
 import qs.modules.launcher.services
@@ -112,7 +113,7 @@ Scope {
         }
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         function toggle(drawer: string): void {
             if (list().split("\n").includes(drawer)) {
                 if (root.hasFullscreen && ["launcher", "session", "dashboard"].includes(drawer))
@@ -139,7 +140,7 @@ Scope {
         target: "drawers"
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         // Open a launcher folder directly, or close it if it's already open
         function toggleFolder(name: string): string {
             if (root.hasFullscreen)
@@ -177,7 +178,7 @@ Scope {
         target: "launcher"
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         // Open the sidebar on a tab ("notifs", "todo", "timer" or "shelf"), or close it if that tab is already up
         function toggle(tab: string): void {
             const screenState = ShellState.forActive();
@@ -192,7 +193,7 @@ Scope {
         target: "sidebar"
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         function start(minutes: int): void {
             Timers.startTimer(minutes);
         }
@@ -208,7 +209,7 @@ Scope {
         target: "timer"
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         function toggle(): void {
             Webcam.toggle();
         }
@@ -216,7 +217,7 @@ Scope {
         target: "webcam"
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         function open(): void {
             WindowFactory.create();
         }
@@ -224,7 +225,7 @@ Scope {
         target: "nexus"
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         function info(title: string, message: string, icon: string): void {
             Toaster.toast(title, message, icon, Toast.Info);
         }
@@ -242,6 +243,30 @@ Scope {
         }
 
         target: "toaster"
+    }
+
+    InternalIpc.Handler {
+        function random(): void {
+            Wallpapers.setRandom();
+        }
+
+        function pause(): void {
+            PersistentState.wallpaperPlaying = false;
+        }
+
+        function play(): void {
+            PersistentState.wallpaperPlaying = true;
+        }
+
+        function togglePlaying(): void {
+            PersistentState.wallpaperPlaying = !PersistentState.wallpaperPlaying;
+        }
+
+        function isPlaying(): bool {
+            return PersistentState.wallpaperPlaying;
+        }
+
+        target: "wallpaper"
     }
 
     LoggingCategory {

@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import Caelestia.State
 import qs.services
@@ -27,7 +26,7 @@ Scope {
         }
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         function isEnabled(): bool {
             return RuntimeState.inhibitIdle;
         }

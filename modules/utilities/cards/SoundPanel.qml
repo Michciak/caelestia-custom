@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.widgets
@@ -60,7 +61,7 @@ ColumnLayout {
     StyledText {
         Layout.fillWidth: true
         text: Audio.playbackStreams.length > 0 ? Tr.tr("App volumes") : Tr.tr("No apps playing audio")
-        color: Colours.palette.m3onSurfaceVariant
+        color: Colours.palette.onSurfaceVariant
         font: Tokens.font.body.small
     }
 

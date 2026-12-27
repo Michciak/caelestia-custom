@@ -8,7 +8,6 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import qs.services
-import qs.modules.areapicker
 import qs.modules.background
 import qs.modules.drawers
 import qs.modules.lock
@@ -26,6 +25,7 @@ ShellRoot {
         Notifs;
         Players;
         Brightness;
+        LibConfig;
         NightLight;
         Calendar; // reminders run even when the calendar is never opened
         KeepAwake;
@@ -50,7 +50,6 @@ ShellRoot {
     // Modules
     Background {}
     Drawers {}
-    AreaPicker {}
     Switcher {}
     WebcamMirror {}
 
@@ -61,7 +60,10 @@ ShellRoot {
 
     // Daemons
     Shortcuts {}
+    CaptureTools {}
+    IpcReceiver {}
     BatteryMonitor {}
+    BlurController {}
     GameMode {}
     IdleInhibit {}
     IdleMonitors {}

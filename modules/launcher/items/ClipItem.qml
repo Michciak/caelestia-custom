@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Io
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -65,7 +66,7 @@ Item {
                 anchors.centerIn: parent
                 visible: !thumb.visible
                 text: root.modelData?.isImage ? "image" : "content_paste"
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 fontStyle: Tokens.font.icon.builders.large.scale(1.3).build()
             }
 
@@ -75,7 +76,7 @@ Item {
                 anchors.fill: parent
                 visible: root.thumbReady
                 radius: Tokens.rounding.small
-                color: Colours.palette.m3surfaceContainerHigh
+                color: Colours.palette.surfaceContainerHigh
 
                 Image {
                     anchors.fill: parent
@@ -108,7 +109,7 @@ Item {
                 visible: text !== ""
                 text: [root.pinned ? Tr.tr("Pinned") : "", root.modelData?.info ?? ""].filter(Boolean).join(" · ")
                 font: Tokens.font.body.small
-                color: root.pinned ? Colours.palette.m3primary : Colours.palette.m3outline
+                color: root.pinned ? Colours.palette.primary : Colours.palette.outline
                 elide: Text.ElideRight
             }
         }
@@ -129,7 +130,7 @@ Item {
                 type: IconButton.Text
                 icon: "keep"
                 label.fill: root.pinned ? 1 : 0
-                label.color: root.pinned ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                label.color: root.pinned ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                 onClicked: Clipboard.togglePin(root.modelData)
             }
 

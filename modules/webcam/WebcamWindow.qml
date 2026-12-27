@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.components.containers
@@ -66,9 +67,9 @@ StyledWindow {
     ClippingRectangle {
         anchors.fill: parent
         radius: Tokens.rounding.extraLarge
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         border.width: GlobalConfig.border.thickness
-        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
+        border.color: Qt.alpha(Colours.palette.outlineVariant, 0.6)
 
         VideoOutput {
             id: video
@@ -88,7 +89,7 @@ StyledWindow {
             width: parent.width - Tokens.padding.extraLarge * 2
             visible: root.statusText !== ""
             text: root.statusText
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font: Tokens.font.body.small
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
@@ -113,7 +114,7 @@ StyledWindow {
 
             anchors.centerIn: parent
             text: "close"
-            color: Colours.palette.m3onPrimary
+            color: Colours.palette.onPrimary
             fontStyle: Tokens.font.icon.small
         }
     }

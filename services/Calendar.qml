@@ -145,7 +145,7 @@ Singleton {
     Component.onCompleted: sync()
 
     // qs -c caelestia ipc call calendar open|sync|events
-    IpcHandler {
+    InternalIpc.Handler {
         function open(): void {
             root.openDashboard("calendar");
         }

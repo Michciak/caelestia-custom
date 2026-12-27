@@ -6,9 +6,9 @@ import Quickshell
 import Quickshell.Io
 import Caelestia
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
-import qs.services
 import qs.modules.nexus.common
 
 PageBase {
@@ -67,8 +67,8 @@ PageBase {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.hyprModInstalled ? "settings_applications" : "download"
                     color: root.hyprModInstalled
-                        ? Colours.palette.m3primary
-                        : Colours.palette.m3outlineVariant
+                        ? Colours.palette.primary
+                        : Colours.palette.outlineVariant
                     fontStyle: Tokens.font.icon.builders.extraLarge.weight(Font.Medium).build()
                 }
 
@@ -86,7 +86,7 @@ PageBase {
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.hyprModInstalled ? root.hyprModVersion : "Not installed"
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         font: Tokens.font.label.medium
                     }
                 }
@@ -112,7 +112,7 @@ PageBase {
 
                         StyledRect {
                             anchors.fill: parent
-                            color: Colours.palette.m3secondaryContainer
+                            color: Colours.palette.secondaryContainer
                             topLeftRadius: Tokens.rounding.medium
                             topRightRadius: Tokens.rounding.medium
                             bottomLeftRadius: Tokens.rounding.medium
@@ -125,13 +125,13 @@ PageBase {
 
                             MaterialIcon {
                                 text: "open_in_new"
-                                color: Colours.palette.m3onSecondaryContainer
+                                color: Colours.palette.onSecondaryContainer
                                 fontStyle: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
                             }
 
                             StyledText {
                                 text: "Launch HyprMod"
-                                color: Colours.palette.m3onSecondaryContainer
+                                color: Colours.palette.onSecondaryContainer
                                 font: Tokens.font.body.medium
                             }
                         }
@@ -143,7 +143,7 @@ PageBase {
                     Layout.alignment: Qt.AlignHCenter
                     visible: !root.hyprModInstalled
                     text: 'Install via AUR: <b>paru -S hyprmod</b>'
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                     font: Tokens.font.label.large
                     textFormat: Text.RichText
                     wrapMode: Text.WordWrap
@@ -233,7 +233,7 @@ PageBase {
                     )
                     font: Tokens.font.body.small
                     wrapMode: Text.WordWrap
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     textFormat: Text.RichText
                 }
 
@@ -241,7 +241,7 @@ PageBase {
                     Layout.fillWidth: true
                     text: '<b>source "~/.config/hypr/hyprland-gui.conf"</b>'
                     font: Tokens.font.body.medium
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     textFormat: Text.RichText
                 }
             }

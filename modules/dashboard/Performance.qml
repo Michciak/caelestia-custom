@@ -3,10 +3,9 @@ import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
-import qs.services
-import qs.utils
 import qs.modules.dashboard.performance
 
 Item {
@@ -48,7 +47,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 text: "tune"
                 fontStyle: Tokens.font.icon.builders.extraLarge.scale(2).build()
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
             }
 
             StyledText {
@@ -56,14 +55,14 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 text: Tr.tr("No widgets enabled")
                 font: Tokens.font.title.large
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
             }
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 text: Tr.tr("Enable widgets in the dashboard settings")
                 font: Tokens.font.body.small
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
             }
         }
     }
@@ -100,7 +99,7 @@ Item {
                         value: Cpu.percentage
                         detail: Units.formatSensorTemp(Cpu.temperature)
                         alert: Cpu.temperature > 90
-                        accent: Colours.palette.m3primary
+                        accent: Colours.palette.primary
 
                         ServiceRef {
                             service: Cpu
@@ -120,7 +119,7 @@ Item {
                         value: Gpu.percentage
                         detail: Units.formatSensorTemp(Gpu.temperature)
                         alert: Gpu.temperature > 90
-                        accent: Colours.palette.m3secondary
+                        accent: Colours.palette.secondary
 
                         ServiceRef {
                             service: Gpu
@@ -138,7 +137,7 @@ Item {
                         label: Tr.tr("Memory")
                         caption: Units.formatKibUsage(Memory.used, Memory.total)
                         value: Memory.percentage
-                        accent: Colours.palette.m3tertiary
+                        accent: Colours.palette.tertiary
 
                         ServiceRef {
                             service: Memory
@@ -165,7 +164,7 @@ Item {
                         caption: disk ? Units.formatKibUsage(disk.used, disk.total) : Tr.tr("No disks detected")
                         detail: Tr.trCtx("Used", "storage used")
                         value: disk?.perc ?? 0
-                        accent: Colours.palette.m3secondary
+                        accent: Colours.palette.secondary
                         actionIcon: Storage.disks.length > 1 ? "swap_horiz" : ""
                         onActionClicked: root.nextDisk()
 

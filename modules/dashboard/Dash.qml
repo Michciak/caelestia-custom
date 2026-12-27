@@ -1,5 +1,6 @@
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.filedialog
 import qs.services
@@ -107,12 +108,12 @@ GridLayout {
         // Clicking the card (outside its own buttons) opens this dashboard tab
         property string tabLink
 
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
 
         StateLayer {
             visible: rect.tabLink !== ""
             radius: rect.radius
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
             onClicked: root.screenState.dashboardTabRequest = rect.tabLink
         }
     }

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.services
@@ -33,7 +34,7 @@ Item {
             implicitWidth: monthView.implicitWidth + Tokens.padding.large * 2
             implicitHeight: monthView.implicitHeight + Tokens.padding.large * 2
             radius: Tokens.rounding.large
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
 
             MonthView {
                 id: monthView
@@ -67,7 +68,7 @@ Item {
             Layout.fillHeight: true
             Layout.preferredWidth: 340
             radius: Tokens.rounding.large
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
 
             ColumnLayout {
                 anchors.fill: parent
@@ -79,13 +80,13 @@ Item {
 
                     StyledText {
                         text: root.locale.standaloneDayName(root.selected.getDay(), Locale.LongFormat)
-                        color: Colours.palette.m3primary
+                        color: Colours.palette.primary
                         font: Tokens.font.title.builders.medium.weight(Font.DemiBold).build()
                     }
 
                     StyledText {
                         text: root.selected.getDate() + " " + root.locale.standaloneMonthName(root.selected.getMonth(), Locale.LongFormat) + " " + root.selected.getFullYear()
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         font: Tokens.font.body.small
                     }
                 }
@@ -104,7 +105,7 @@ Item {
                     MaterialIcon {
                         Layout.alignment: Qt.AlignHCenter
                         text: Calendar.calendars.length === 0 ? "link" : "event_available"
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
                         font: Tokens.font.icon.builders.large.build()
                     }
 
@@ -112,7 +113,7 @@ Item {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
                         text: {
                             if (!Calendar.loaded)
                                 return Tr.tr("Loading…");
@@ -146,7 +147,7 @@ Item {
                     Layout.fillWidth: true
                     visible: Calendar.errors.length > 0
                     wrapMode: Text.WordWrap
-                    color: Colours.palette.m3error
+                    color: Colours.palette.error
                     font: Tokens.font.label.small
                     text: Tr.tr("Sync problem: %1").arg(Calendar.errors.join("; "))
                 }
@@ -162,11 +163,11 @@ Item {
 
         implicitHeight: content.implicitHeight + Tokens.padding.medium * 2
         radius: Tokens.rounding.medium
-        color: Colours.tPalette.m3surfaceContainerHigh
+        color: Colours.tPalette.surfaceContainerHigh
 
         StateLayer {
             radius: item.radius
-            color: Colours.palette.m3onSurface
+            color: Colours.palette.onSurface
             disabled: !item.modelData.location && !item.modelData.description
             onClicked: item.expanded = !item.expanded
         }
@@ -193,14 +194,14 @@ Item {
                     Layout.fillWidth: true
                     text: item.modelData.title
                     elide: Text.ElideRight
-                    color: Colours.palette.m3onSurface
+                    color: Colours.palette.onSurface
                     font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
                 }
 
                 StyledText {
                     Layout.fillWidth: true
                     text: Calendar.timeRange(item.modelData) + (Calendar.calendars.length > 1 ? " · " + item.modelData.calendar : "")
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                 }
 
@@ -209,7 +210,7 @@ Item {
                     visible: item.expanded && item.modelData.location !== ""
                     text: item.modelData.location
                     wrapMode: Text.WordWrap
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                 }
 
@@ -220,7 +221,7 @@ Item {
                     wrapMode: Text.WordWrap
                     maximumLineCount: 8
                     elide: Text.ElideRight
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
                 }
             }

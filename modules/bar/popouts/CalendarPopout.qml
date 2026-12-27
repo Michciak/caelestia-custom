@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.modules.calendar
@@ -26,7 +27,7 @@ Item {
     StateLayer {
         anchors.margins: -Tokens.padding.small
         radius: Tokens.rounding.large
-        color: Colours.palette.m3onSurface
+        color: Colours.palette.onSurface
         onClicked: {
             root.popouts.hasCurrent = false;
             Calendar.openDashboard("calendar");

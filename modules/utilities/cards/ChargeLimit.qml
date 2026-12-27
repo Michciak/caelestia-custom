@@ -6,6 +6,7 @@ import Quickshell.Services.UPower
 import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -30,13 +31,13 @@ RowLayout {
             Layout.fillWidth: true
             implicitHeight: 40
             radius: Tokens.rounding.full
-            color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+            color: Colours.layer(Colours.palette.surfaceContainerHighest, 2)
 
             // Past the limit, never filled
             Canvas {
                 id: hatch
 
-                readonly property color line: Colours.palette.m3outlineVariant
+                readonly property color line: Colours.palette.outlineVariant
 
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
@@ -63,7 +64,7 @@ RowLayout {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 width: handle.x
-                color: Colours.palette.m3surfaceContainerHighest
+                color: Colours.palette.surfaceContainerHighest
             }
 
             StyledRect {
@@ -73,7 +74,7 @@ RowLayout {
                 implicitWidth: parent.width * Math.min(1, root.charge / 100)
                 topRightRadius: Tokens.rounding.extraSmall
                 bottomRightRadius: Tokens.rounding.extraSmall
-                color: root.low ? Colours.palette.m3error : Colours.palette.m3primary
+                color: root.low ? Colours.palette.error : Colours.palette.primary
 
                 Behavior on implicitWidth {
                     Anim {}
@@ -89,14 +90,14 @@ RowLayout {
                 StyledText {
                     text: `${root.charge}%`
                     // Next to the fill rather than on it when there is next to none
-                    color: root.charge < 20 ? Colours.palette.m3onSurface : Colours.palette.m3onPrimary
+                    color: root.charge < 20 ? Colours.palette.onSurface : Colours.palette.onPrimary
                     font: Tokens.font.body.small
                 }
 
                 MaterialIcon {
                     visible: BatteryChargeLimit.charging && !BatteryChargeLimit.limitReached
                     text: "bolt"
-                    color: root.charge < 20 ? Colours.palette.m3onSurface : Colours.palette.m3onPrimary
+                    color: root.charge < 20 ? Colours.palette.onSurface : Colours.palette.onPrimary
                     fontStyle: Tokens.font.icon.small
                     fill: 1
                 }
@@ -110,10 +111,10 @@ RowLayout {
                 implicitWidth: drag.pressed ? 7 : 5
                 implicitHeight: parent.height - (drag.pressed || drag.containsMouse ? 6 : 12)
                 radius: Tokens.rounding.full
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
                 // Stands out over the fill as well
                 border.width: 1
-                border.color: Colours.palette.m3surfaceContainer
+                border.color: Colours.palette.surfaceContainer
 
                 Behavior on x {
                     Anim {
@@ -158,7 +159,7 @@ RowLayout {
             implicitHeight: 14
             topRightRadius: Tokens.rounding.extraSmall
             bottomRightRadius: Tokens.rounding.extraSmall
-            color: Colours.palette.m3outlineVariant
+            color: Colours.palette.outlineVariant
         }
     }
 
@@ -167,7 +168,7 @@ RowLayout {
         Layout.preferredWidth: widest.width
         horizontalAlignment: Text.AlignRight
         text: `${root.limit}%`
-        color: Colours.palette.m3primary
+        color: Colours.palette.primary
         font: Tokens.font.label.large
 
         TextMetrics {

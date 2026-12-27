@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -33,7 +34,7 @@ StyledRect {
     implicitHeight: nonAnimHeight
 
     radius: compact ? Tokens.rounding.extraLarge : Tokens.rounding.large
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.surfaceContainer
     clip: true
 
     RowLayout {
@@ -51,7 +52,7 @@ StyledRect {
             implicitHeight: root.compact ? 40 : icon.implicitHeight + Tokens.padding.large
 
             radius: Tokens.rounding.full
-            color: root.compact && !KeepAwake.active ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 2) : KeepAwake.active ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
+            color: root.compact && !KeepAwake.active ? Colours.layer(Colours.palette.surfaceContainerHighest, 2) : KeepAwake.active ? Colours.palette.secondary : Colours.palette.secondaryContainer
 
             MaterialIcon {
                 id: icon
@@ -60,7 +61,7 @@ StyledRect {
                 anchors.verticalCenterOffset: 1
                 animate: true
                 text: KeepAwake.preventLock ? "lock_clock" : "coffee"
-                color: root.compact && !KeepAwake.active ? Colours.palette.m3onSurfaceVariant : KeepAwake.active ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
+                color: root.compact && !KeepAwake.active ? Colours.palette.onSurfaceVariant : KeepAwake.active ? Colours.palette.onSecondary : Colours.palette.onSecondaryContainer
                 fontStyle: root.compact ? Tokens.font.icon.small : Tokens.font.icon.large
             }
         }
@@ -82,7 +83,7 @@ StyledRect {
                 visible: !root.compact
                 text: root.modeText
                 animate: true
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 font: Tokens.font.body.small
                 elide: Text.ElideRight
             }
@@ -116,7 +117,7 @@ StyledRect {
             implicitWidth: stages.implicitWidth + inset * 2
             implicitHeight: stages.implicitHeight + inset * 2
             radius: Tokens.rounding.full
-            color: Colours.tPalette.m3surfaceContainerHighest
+            color: Colours.tPalette.surfaceContainerHighest
 
             StyledRect {
                 id: thumb
@@ -128,7 +129,7 @@ StyledRect {
                 radius: Tokens.rounding.full
                 // Off keeps the primary colour the round buttons used, the two inhibiting modes
                 // keep the secondary one
-                color: KeepAwake.active ? Colours.palette.m3secondary : Colours.palette.m3primary
+                color: KeepAwake.active ? Colours.palette.secondary : Colours.palette.primary
 
                 Behavior on x {
                     Anim {}
@@ -168,7 +169,7 @@ StyledRect {
             implicitHeight: activeText.implicitHeight + Tokens.padding.small
 
             radius: Tokens.rounding.full
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
 
             StyledText {
                 id: activeText
@@ -182,7 +183,7 @@ StyledRect {
                 anchors.centerIn: parent
                 // TRANSLATORS: %1 = a clock time, e.g. 14:30
                 text: hasSince ? Tr.tr("Active since %1").arg(Tr.formatDateTime(since, Units.twelveHourClock ? "hh:mm a" : "hh:mm")) : ""
-                color: Colours.palette.m3onPrimary
+                color: Colours.palette.onPrimary
                 font: Tokens.font.body.builders.small.size(Math.round(Tokens.font.body.small.pointSize * 0.9)).build()
             }
         }
@@ -226,7 +227,7 @@ StyledRect {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 1
             text: stage.modelData.icon
-            color: stage.selected ? (KeepAwake.active ? Colours.palette.m3onSecondary : Colours.palette.m3onPrimary) : Colours.palette.m3onSurfaceVariant
+            color: stage.selected ? (KeepAwake.active ? Colours.palette.onSecondary : Colours.palette.onPrimary) : Colours.palette.onSurfaceVariant
             fill: stage.selected ? 1 : 0
             fontStyle: root.compact ? Tokens.font.icon.small : Tokens.font.icon.medium
 

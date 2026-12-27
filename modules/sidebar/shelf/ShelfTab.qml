@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -59,7 +60,7 @@ Item {
             StyledText {
                 visible: Shelf.paths.length > 0
                 text: Tr.trN("%n file", "%n files", Shelf.paths.length)
-                color: Colours.palette.m3outline
+                color: Colours.palette.outline
                 font: Tokens.font.body.small
             }
         }
@@ -141,7 +142,7 @@ Item {
                     width: list.width
                     implicitHeight: row.implicitHeight + Tokens.padding.small * 2
                     radius: Tokens.rounding.large
-                    color: Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
+                    color: Colours.layer(Colours.palette.surfaceContainerHigh, 2)
 
                     StateLayer {
                         disabled: file.missing
@@ -172,7 +173,7 @@ Item {
                             implicitWidth: 44
                             implicitHeight: 44
                             radius: Tokens.rounding.small
-                            color: Colours.palette.m3secondaryContainer
+                            color: Colours.palette.secondaryContainer
 
                             MaterialIcon {
                                 anchors.centerIn: parent
@@ -192,7 +193,7 @@ Item {
                                     };
                                     return Object.keys(kinds).find(k => kinds[k].includes(ext)) ?? "draft";
                                 }
-                                color: Colours.palette.m3onSecondaryContainer
+                                color: Colours.palette.onSecondaryContainer
                             }
 
                             Image {
@@ -218,7 +219,7 @@ Item {
                             StyledText {
                                 Layout.fillWidth: true
                                 text: file.missing ? Tr.tr("No longer there") : file.info?.dir ? Tr.tr("Folder") : Shelf.sizeText(file.info?.size ?? 0)
-                                color: Colours.palette.m3onSurfaceVariant
+                                color: Colours.palette.onSurfaceVariant
                                 font: Tokens.font.body.small
                             }
                         }
@@ -243,9 +244,9 @@ Item {
                 anchors.bottom: parent.bottom
                 height: 72 + (parent.height - 72) * Math.max(0, Math.min(1, root.emptiness))
                 radius: Tokens.rounding.large
-                color: drop.containsDrag ? Colours.palette.m3primaryContainer : "transparent"
+                color: drop.containsDrag ? Colours.palette.primaryContainer : "transparent"
                 border.width: 2
-                border.color: drop.containsDrag ? Colours.palette.m3primary : Colours.palette.m3outlineVariant
+                border.color: drop.containsDrag ? Colours.palette.primary : Colours.palette.outlineVariant
 
                 ColumnLayout {
                     anchors.centerIn: parent
@@ -255,7 +256,7 @@ Item {
                     MaterialIcon {
                         Layout.alignment: Qt.AlignHCenter
                         text: "move_to_inbox"
-                        color: drop.containsDrag ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3outline
+                        color: drop.containsDrag ? Colours.palette.onPrimaryContainer : Colours.palette.outline
                     }
 
                     StyledText {
@@ -263,7 +264,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
                         text: drop.containsDrag ? Tr.tr("Let go to keep it here") : Shelf.paths.length === 0 ? Tr.tr("Drag files to the right edge of the screen to put them here") : Tr.tr("Drop files here")
-                        color: drop.containsDrag ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3outline
+                        color: drop.containsDrag ? Colours.palette.onPrimaryContainer : Colours.palette.outline
                         font: Tokens.font.body.small
                     }
                 }

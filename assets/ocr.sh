@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Reads the text in a capture of a screen region. The shell picks the region with its own region
-# picker and passes the capture as the first argument (see modules/areapicker/AreaPicker.qml).
+# picker and passes the capture as the first argument (see daemons/CaptureTools.qml).
 
 image=$1
 [ -f "$image" ] || exit 0

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.utils
@@ -18,7 +19,7 @@ StyledRect {
     implicitHeight: layout.implicitHeight + Tokens.padding.small * 2
 
     radius: Tokens.rounding.extraLarge
-    color: expanded ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainer
+    color: expanded ? Colours.palette.secondaryContainer : Colours.tPalette.surfaceContainer
     clip: true
 
     StateLayer {
@@ -43,7 +44,7 @@ StyledRect {
                 implicitHeight: 40
 
                 radius: Tokens.rounding.full
-                color: root.expanded ? Colours.palette.m3primary : Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+                color: root.expanded ? Colours.palette.primary : Colours.layer(Colours.palette.surfaceContainerHighest, 2)
 
                 MaterialIcon {
                     id: icon
@@ -52,7 +53,7 @@ StyledRect {
                     anchors.verticalCenterOffset: 1
                     animate: true
                     text: AudioMirror.count > 0 ? "speaker_group" : Icons.getVolumeIcon(Audio.volume, Audio.muted)
-                    color: root.expanded ? Colours.palette.m3onPrimary : AudioMirror.count > 0 ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                    color: root.expanded ? Colours.palette.onPrimary : AudioMirror.count > 0 ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                     fontStyle: Tokens.font.icon.small
                 }
             }
@@ -74,7 +75,7 @@ StyledRect {
                         const name = Audio.sink?.description || Audio.sink?.name || Tr.tr("No output");
                         return AudioMirror.count > 0 ? `${name} +${AudioMirror.count}` : name;
                     }
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.label.small
                     elide: Text.ElideRight
                 }
@@ -83,7 +84,7 @@ StyledRect {
             MaterialIcon {
                 Layout.rightMargin: Tokens.padding.small
                 text: "expand_more"
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
                 fontStyle: Tokens.font.icon.small
                 rotation: root.expanded ? 180 : 0
 

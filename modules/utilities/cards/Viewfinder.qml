@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -32,7 +33,7 @@ StyledRect {
 
     implicitHeight: Math.round(width * (screen ? screen.height / screen.width : 0.6) * 0.85)
     radius: Tokens.rounding.large
-    color: Colours.palette.m3secondaryContainer
+    color: Colours.palette.secondaryContainer
     clip: true
 
     // Cropped a little at the foot, so the map stays wide without growing tall
@@ -54,9 +55,9 @@ StyledRect {
             width: (ipc?.size[0] ?? 0) * root.ratio
             height: (ipc?.size[1] ?? 0) * root.height / (root.screen?.height ?? 1)
             radius: Tokens.rounding.small / 2
-            color: isChosen ? Colours.palette.m3primaryContainer : Colours.palette.m3surfaceContainerHighest
+            color: isChosen ? Colours.palette.primaryContainer : Colours.palette.surfaceContainerHighest
             border.width: isChosen ? 2 : 1
-            border.color: isChosen ? Colours.palette.m3primary : Colours.palette.m3secondaryContainer
+            border.color: isChosen ? Colours.palette.primary : Colours.palette.secondaryContainer
 
             IconImage {
                 anchors.centerIn: parent
@@ -79,7 +80,7 @@ StyledRect {
         radius: root.radius
         color: "transparent"
         border.width: 3
-        border.color: Colours.palette.m3primary
+        border.color: Colours.palette.primary
     }
 
     // Four corners standing for the region drawn next
@@ -109,7 +110,7 @@ StyledRect {
                     width: parent.width
                     height: 3
                     radius: 2
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                 }
 
                 Rectangle {
@@ -117,7 +118,7 @@ StyledRect {
                     width: 3
                     height: parent.height
                     radius: 2
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                 }
             }
         }
@@ -130,7 +131,7 @@ StyledRect {
         implicitWidth: Math.min(hint.implicitWidth, root.width * 0.8) + Tokens.padding.medium * 2
         implicitHeight: hint.implicitHeight + Tokens.padding.extraSmall * 2
         radius: Tokens.rounding.full
-        color: Colours.palette.m3surface
+        color: Colours.palette.surface
 
         StyledText {
             id: hint

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
@@ -40,7 +41,7 @@ Item {
                 Layout.fillWidth: true
                 implicitHeight: 44
                 radius: Tokens.rounding.full
-                color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 2)
+                color: Colours.layer(Colours.palette.surfaceContainerHighest, 2)
 
                 RowLayout {
                     id: modes
@@ -64,8 +65,8 @@ Item {
                             isRound: true
                             // Marks the ones running out of sight
                             text: modelData[2] && !current ? `${modelData[1]} •` : modelData[1]
-                            inactiveColour: current ? Colours.palette.m3primary : "transparent"
-                            inactiveOnColour: current ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                            inactiveColour: current ? Colours.palette.primary : "transparent"
+                            inactiveOnColour: current ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
                             onClicked: Timers.data.mode = modelData[0]
                         }
                     }
@@ -80,7 +81,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 implicitSize: 224
                 strokeWidth: 12
-                fgColour: root.mode === "focus" && Timers.data.focusPhase !== "work" ? Colours.palette.m3tertiary : Colours.palette.m3primary
+                fgColour: root.mode === "focus" && Timers.data.focusPhase !== "work" ? Colours.palette.tertiary : Colours.palette.primary
                 // Once around a minute for the stopwatch
                 readonly property real target: root.mode === "timer" ? Timers.timerLeft / Timers.timerTotal : root.mode === "focus" ? Timers.focusLeft / Timers.focusTotal : (Timers.watchTime % 60000) / 60000
 
@@ -115,7 +116,7 @@ Item {
                             const phase = Timers.data.focusPhase;
                             return phase === "work" ? Tr.tr("Round %1 of %2").arg(Timers.data.focusRound).arg(Timers.focusRounds) : phase === "break" ? Tr.tr("Break") : Tr.tr("Long break");
                         }
-                        color: Colours.palette.m3onSurfaceVariant
+                        color: Colours.palette.onSurfaceVariant
                         font: Tokens.font.body.small
                     }
                 }
@@ -223,8 +224,8 @@ Item {
                         icon: Timers.data.focusDnd ? "notifications_off" : "notifications"
                         text: Timers.data.focusDnd ? Tr.tr("Quiet while working") : Tr.tr("Notifications stay on")
                         isRound: true
-                        inactiveColour: Timers.data.focusDnd ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
-                        inactiveOnColour: Timers.data.focusDnd ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                        inactiveColour: Timers.data.focusDnd ? Colours.palette.secondaryContainer : Colours.layer(Colours.palette.surfaceContainerHigh, 2)
+                        inactiveOnColour: Timers.data.focusDnd ? Colours.palette.onSecondaryContainer : Colours.palette.onSurfaceVariant
                         onClicked: {
                             Timers.data.focusDnd = !Timers.data.focusDnd;
                             Timers.updateDnd();
@@ -249,7 +250,7 @@ Item {
                             StyledText {
                                 Layout.fillWidth: true
                                 text: Tr.tr("Lap %1").arg(lap.modelData[0])
-                                color: Colours.palette.m3onSurfaceVariant
+                                color: Colours.palette.onSurfaceVariant
                             }
 
                             StyledText {
@@ -260,7 +261,7 @@ Item {
                                 Layout.preferredWidth: 80
                                 horizontalAlignment: Text.AlignRight
                                 text: Timers.format(lap.modelData[2], false)
-                                color: Colours.palette.m3outline
+                                color: Colours.palette.outline
                             }
                         }
                     }
@@ -300,7 +301,7 @@ Item {
         isRound: true
         horizontalPadding: Tokens.padding.extraSmall
         implicitHeight: 36
-        inactiveColour: current ? Colours.palette.m3secondaryContainer : Colours.layer(Colours.palette.m3surfaceContainerHigh, 2)
-        inactiveOnColour: current ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+        inactiveColour: current ? Colours.palette.secondaryContainer : Colours.layer(Colours.palette.surfaceContainerHigh, 2)
+        inactiveOnColour: current ? Colours.palette.onSecondaryContainer : Colours.palette.onSurfaceVariant
     }
 }

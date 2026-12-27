@@ -6,7 +6,8 @@
 #   POINTER SOUND MIC EDIT  1 or empty
 #   DELAY    seconds to wait before a screenshot
 #   SHOTS    where screenshots are saved
-# Recordings go to the file `caelestia record` uses, so that stops, pauses and saves them as usual.
+# Recordings are written to the state file of `caelestia record`, so that stops, pauses and saves them as usual.
+# It can't start them itself, as it has no options for the pointer and microphone.
 set -u
 
 notify() { notify-send -a caelestia-cli "$@"; }
@@ -77,7 +78,15 @@ while IFS= read -r arg; do args+=("$arg"); done < <(jq -r '.record.extraArgs[]?'
 
 setsid gpu-screen-recorder "${args[@]}" -o "$state/recording.mp4" </dev/null >"$state/log.txt" 2>&1 &
 pid=$!
-notify -p "Recording started" "Stop it from the sidebar" >"$state/notifid.txt"
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/caelestia"
+mkdir -p "$runtime"
+# Everything up to the ")" of the name is cut, which leaves the start time 20th
+ticks=$(sed 's/.*) //' "/proc/$pid/stat" 2>/dev/null | cut -d' ' -f20)
+jq -nc --argjson pid "$pid" --argjson ticks "${ticks:-0}" --arg out "$state/recording.mp4" --argjson now "$(date +%s%3N)" \
+    '{pid: $pid, startTicks: $ticks, outputPath: $out, region: "", startedAt: $now, pausedSince: 0, pausedTotal: 0}' \
+    >"$runtime/record.json.tmp" && mv "$runtime/record.json.tmp" "$runtime/record.json"
+id=$(notify -p "Recording started" "Stop it from the sidebar")
+jq -nc --argjson id "${id:-0}" '{notificationId: $id, clipboard: false, quiet: false}' >"$runtime/record-session.json"
 sleep 1
 if ! kill -0 "$pid" 2>/dev/null; then
     notify "Recording failed" "$(tail -n 2 "$state/log.txt")"

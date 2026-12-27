@@ -5,9 +5,9 @@ import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
-import qs.services
 import qs.services as Services
 
 // Dashboard card: this week as a row of days (with event dots) and the next
@@ -87,7 +87,7 @@ Item {
     // Background click: open the Calendar tab on today
     StateLayer {
         radius: Tokens.rounding.extraLarge
-        color: Colours.palette.m3onSurface
+        color: Colours.palette.onSurface
         onClicked: root.openOn(new Date())
     }
 
@@ -129,7 +129,7 @@ Item {
             StyledText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
                 font: Tokens.font.title.builders.small.capitalisation(Font.Capitalize).build()
                 text: {
                     const end = new Date(root.weekStart.getFullYear(), root.weekStart.getMonth(), root.weekStart.getDate() + 6);
@@ -183,7 +183,7 @@ Item {
 
                     StateLayer {
                         radius: Tokens.rounding.large
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         onClicked: root.openOn(day.date)
                     }
 
@@ -196,7 +196,7 @@ Item {
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.locale.dayName(day.date.getDay(), Locale.ShortFormat)
-                            color: day.weekend ? Colours.palette.m3tertiary : Colours.palette.m3onSurfaceVariant
+                            color: day.weekend ? Colours.palette.tertiary : Colours.palette.onSurfaceVariant
                             font: Tokens.font.body.builders.small.weight(Font.Medium).build()
                         }
 
@@ -210,13 +210,13 @@ Item {
                                 visible: day.isToday
                                 implicitSize: 30
                                 shape: MaterialShape.Sunny
-                                color: Colours.palette.m3primary
+                                color: Colours.palette.primary
                             }
 
                             StyledText {
                                 anchors.centerIn: parent
                                 text: day.date.getDate()
-                                color: day.isToday ? Colours.palette.m3onPrimary : day.weekend ? Colours.palette.m3tertiary : Colours.palette.m3onSurface
+                                color: day.isToday ? Colours.palette.onPrimary : day.weekend ? Colours.palette.tertiary : Colours.palette.onSurface
                                 font: Tokens.font.body.builders.medium.weight(day.isToday ? Font.Bold : Font.Normal).build()
                             }
                         }
@@ -261,7 +261,7 @@ Item {
                     visible: row.index === 0 && !row.ev
                     anchors.verticalCenter: parent.verticalCenter
                     text: Services.Calendar.loaded ? Tr.tr("Nothing coming up") : Tr.tr("Loading…")
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     font: Tokens.font.body.small
                 }
 
@@ -269,11 +269,11 @@ Item {
                     anchors.fill: parent
                     visible: row.ev !== null
                     radius: Tokens.rounding.medium
-                    color: Colours.tPalette.m3surfaceContainerHigh
+                    color: Colours.tPalette.surfaceContainerHigh
 
                     StateLayer {
                         radius: parent.radius
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         onClicked: root.openOn(new Date(row.ev.start))
                     }
 
@@ -289,14 +289,14 @@ Item {
                             implicitWidth: Math.max(pillMetrics.width, pill.implicitWidth) + Tokens.padding.medium * 2
                             implicitHeight: pill.implicitHeight + Tokens.padding.extraSmall * 2
                             radius: Tokens.rounding.full
-                            color: row.ev && root.dayLabel(new Date(row.ev.start)) === Tr.tr("Today") ? Colours.palette.m3primaryContainer : Colours.palette.m3secondaryContainer
+                            color: row.ev && root.dayLabel(new Date(row.ev.start)) === Tr.tr("Today") ? Colours.palette.primaryContainer : Colours.palette.secondaryContainer
 
                             StyledText {
                                 id: pill
 
                                 anchors.centerIn: parent
                                 text: row.ev ? root.dayLabel(new Date(row.ev.start)) : ""
-                                color: row.ev && root.dayLabel(new Date(row.ev.start)) === Tr.tr("Today") ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSecondaryContainer
+                                color: row.ev && root.dayLabel(new Date(row.ev.start)) === Tr.tr("Today") ? Colours.palette.onPrimaryContainer : Colours.palette.onSecondaryContainer
                                 font: Tokens.font.label.medium
                             }
                         }
@@ -312,13 +312,13 @@ Item {
                             Layout.fillWidth: true
                             text: row.ev?.title ?? ""
                             elide: Text.ElideRight
-                            color: Colours.palette.m3onSurface
+                            color: Colours.palette.onSurface
                             font: Tokens.font.body.small
                         }
 
                         StyledText {
                             text: row.ev ? root.timeLabel(row.ev) : ""
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             font: Tokens.font.body.small
                         }
                     }

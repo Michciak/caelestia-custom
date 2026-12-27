@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -113,7 +114,7 @@ ColumnLayout {
             StateLayer {
                 visible: root.interactive && root.mode !== "years"
                 radius: Tokens.rounding.full
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
                 onClicked: root.zoomOut()
             }
 
@@ -134,14 +135,14 @@ ColumnLayout {
                             return `${root.yearPageStart} – ${root.yearPageStart + 11}`;
                         return root.locale.standaloneMonthName(root.month.getMonth(), Locale.LongFormat) + " " + root.month.getFullYear();
                     }
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                     font: (root.large ? Tokens.font.title.builders.medium : Tokens.font.title.builders.small).capitalisation(Font.Capitalize).build()
                 }
 
                 MaterialIcon {
                     visible: root.interactive && root.mode !== "years"
                     text: "arrow_drop_down"
-                    color: Colours.palette.m3primary
+                    color: Colours.palette.primary
                 }
             }
         }
@@ -178,7 +179,7 @@ ColumnLayout {
             horizontalAlignment: Text.AlignHCenter
             text: model.shortName
             font: Tokens.font.body.builders.small.weight(Font.Medium).build()
-            color: (model.day === 0 || model.day === 6) ? Colours.palette.m3tertiary : Colours.palette.m3onSurfaceVariant
+            color: (model.day === 0 || model.day === 6) ? Colours.palette.tertiary : Colours.palette.onSurfaceVariant
         }
 
         Behavior on opacity {
@@ -246,7 +247,7 @@ ColumnLayout {
                 width: parent.width
                 height: anchorItem ? anchorItem.height : 0
                 radius: Tokens.rounding.full
-                color: Qt.alpha(Colours.palette.m3secondaryContainer, 0.55)
+                color: Qt.alpha(Colours.palette.secondaryContainer, 0.55)
 
                 Behavior on y {
                     Anim {}
@@ -283,7 +284,7 @@ ColumnLayout {
                         visible: day.isToday
                         implicitSize: root.cellSize
                         shape: MaterialShape.Sunny
-                        color: Colours.palette.m3primary
+                        color: Colours.palette.primary
                     }
 
                     StyledRect {
@@ -292,13 +293,13 @@ ColumnLayout {
                         implicitWidth: root.cellSize - 2
                         implicitHeight: root.cellSize - 2
                         radius: Tokens.rounding.full
-                        color: Colours.palette.m3secondaryContainer
+                        color: Colours.palette.secondaryContainer
                     }
 
                     StateLayer {
                         visible: root.interactive
                         radius: Tokens.rounding.full
-                        color: Colours.palette.m3onSurface
+                        color: Colours.palette.onSurface
                         onClicked: {
                             // Copy the date first: switching the month redraws the grid, and this
                             // cell then shows a different day (1 Jan in December's view = 29 Jan in January's)
@@ -318,11 +319,11 @@ ColumnLayout {
                         opacity: day.inMonth || day.isToday ? 1 : 0.4
                         color: {
                             if (day.isToday)
-                                return Colours.palette.m3onPrimary;
+                                return Colours.palette.onPrimary;
                             if (day.isSelected)
-                                return Colours.palette.m3onSecondaryContainer;
+                                return Colours.palette.onSecondaryContainer;
                             const dow = day.model.date.getDay();
-                            return (dow === 0 || dow === 6) ? Colours.palette.m3tertiary : Colours.palette.m3onSurface;
+                            return (dow === 0 || dow === 6) ? Colours.palette.tertiary : Colours.palette.onSurface;
                         }
                     }
 
@@ -341,7 +342,7 @@ ColumnLayout {
                                 implicitWidth: root.large ? 5 : 4
                                 implicitHeight: implicitWidth
                                 radius: Tokens.rounding.full
-                                color: day.isToday ? Colours.palette.m3onPrimary : modelData
+                                color: day.isToday ? Colours.palette.onPrimary : modelData
                             }
                         }
                     }
@@ -412,11 +413,11 @@ ColumnLayout {
                 width: (picker.width - picker.columnSpacing * 2) / 3
                 height: (picker.height - picker.rowSpacing * 3) / 4
                 radius: Tokens.rounding.full
-                color: current ? Colours.palette.m3primary : chosen ? Colours.palette.m3secondaryContainer : "transparent"
+                color: current ? Colours.palette.primary : chosen ? Colours.palette.secondaryContainer : "transparent"
 
                 StateLayer {
                     radius: cell.radius
-                    color: cell.current ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                    color: cell.current ? Colours.palette.onPrimary : Colours.palette.onSurface
                     onClicked: picker.picked(cell.index)
                 }
 
@@ -424,7 +425,7 @@ ColumnLayout {
                     anchors.centerIn: parent
                     text: cell.modelData
                     font: (root.large ? Tokens.font.body.builders.medium : Tokens.font.body.builders.small).weight(cell.current || cell.chosen ? Font.DemiBold : Font.Normal).build()
-                    color: cell.current ? Colours.palette.m3onPrimary : cell.chosen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                    color: cell.current ? Colours.palette.onPrimary : cell.chosen ? Colours.palette.onSecondaryContainer : Colours.palette.onSurface
                 }
             }
         }

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.services
 import qs.utils
@@ -30,19 +31,19 @@ Searcher {
             name: Tr.tr("OCR"),
             icon: "document_scanner",
             description: Tr.tr("Copy the text in a part of the screen"),
-            command: ["regionTool", "ocr"]
+            command: ["ipc", "picker", "ocr"]
         },
         {
             name: Tr.tr("QR scanner"),
             icon: "qr_code_scanner",
             description: Tr.tr("Copy the QR code or barcode in a part of the screen"),
-            command: ["regionTool", "qrscan"]
+            command: ["ipc", "picker", "qrscan"]
         },
         {
             name: Tr.tr("Webcam mirror"),
             icon: "videocam",
             description: Tr.tr("Show a live picture from the webcam"),
-            command: ["webcam"]
+            command: ["ipc", "webcam", "toggle"]
         }
     ]
 
@@ -81,13 +82,10 @@ Searcher {
                 list.search.text = `${GlobalConfig.launcher.actionPrefix}${command[1]} `;
             } else if (command[0] === "setMode" && command.length > 1) {
                 list.screenState.launcher = false;
-                Colours.setMode(command[1]);
-            } else if (command[0] === "regionTool") {
+                Colours.setMode(command[1] === "light" ? ColoursImpl.Light : ColoursImpl.Dark);
+            } else if (command[0] === "ipc" && command.length > 2) {
                 list.screenState.launcher = false;
-                ShellState.regionToolRequested(command[1]);
-            } else if (command[0] === "webcam") {
-                list.screenState.launcher = false;
-                Webcam.toggle();
+                InternalIpc.call(command[1], command[2], command.slice(3));
             } else {
                 list.screenState.launcher = false;
                 if (!SessionManager.exec(command))

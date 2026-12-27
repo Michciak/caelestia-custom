@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Io
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.services
 import qs.components.controls
@@ -212,7 +213,7 @@ Item {
 
             MaterialIcon {
                 text: "emoji_emotions"
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
                 fontStyle: Tokens.font.icon.medium
             }
 
@@ -225,7 +226,7 @@ Item {
             StyledText {
                 text: Tr.tr("%1 results").arg(root.count)
                 font: Tokens.font.label.small
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
             }
         }
 
@@ -246,10 +247,10 @@ Item {
                     checked: root.category === modelData.id
                     isRound: true
                     type: IconButton.Filled
-                    inactiveColour: Colours.tPalette.m3surfaceContainer
-                    inactiveOnColour: Colours.palette.m3onSurfaceVariant
-                    activeColour: Colours.palette.m3primary
-                    activeOnColour: Colours.palette.m3onPrimary
+                    inactiveColour: Colours.tPalette.surfaceContainer
+                    inactiveOnColour: Colours.palette.onSurfaceVariant
+                    activeColour: Colours.palette.primary
+                    activeOnColour: Colours.palette.onPrimary
                     onClicked: {
                         root.category = modelData.id;
                         root.search.forceActiveFocus();
@@ -266,7 +267,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Tokens.rounding.extraLarge
-            color: Colours.tPalette.m3surfaceContainer
+            color: Colours.tPalette.surfaceContainer
 
             ColumnLayout {
                 anchors.fill: parent
@@ -277,7 +278,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.leftMargin: Tokens.padding.small
                     text: root.categories.find(item => item.id === root.category)?.name ?? ""
-                    color: Colours.palette.m3onSurfaceVariant
+                    color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.label.medium
                 }
 
@@ -312,7 +313,7 @@ Item {
                             anchors.fill: parent
                             anchors.margins: Math.max(2, Tokens.spacing.extraSmall / 2)
                             radius: cell.GridView.isCurrentItem || tileState.pressed ? Tokens.rounding.large : Tokens.rounding.medium
-                            color: cell.GridView.isCurrentItem ? Colours.palette.m3primaryContainer : Colours.tPalette.m3surfaceContainerHigh
+                            color: cell.GridView.isCurrentItem ? Colours.palette.primaryContainer : Colours.tPalette.surfaceContainerHigh
 
                             Behavior on radius {
                                 Anim {
@@ -323,7 +324,7 @@ Item {
                             StateLayer {
                                 id: tileState
 
-                                color: cell.GridView.isCurrentItem ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                                color: cell.GridView.isCurrentItem ? Colours.palette.onPrimaryContainer : Colours.palette.onSurface
                                 onContainsMouseChanged: {
                                     if (containsMouse)
                                         root.hoveredEntry = cell.modelData;
@@ -340,7 +341,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: cell.modelData.glyph
                                 textFormat: Text.PlainText
-                                color: cell.GridView.isCurrentItem ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3onSurface
+                                color: cell.GridView.isCurrentItem ? Colours.palette.onPrimaryContainer : Colours.palette.onSurface
                                 font.family: cell.modelData.group === "glyphs" ? Tokens.font.body.small.family : "Noto Color Emoji"
                                 font.pixelSize: Math.min(cell.width * 0.53, cell.modelData.group === "glyphs" && cell.modelData.glyph.length > 3 ? 17 : 32)
                             }
@@ -355,13 +356,13 @@ Item {
                         MaterialIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "search_off"
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             fontStyle: Tokens.font.icon.extraLarge
                         }
 
                         StyledText {
                             text: Tr.tr("No matching emojis")
-                            color: Colours.palette.m3onSurfaceVariant
+                            color: Colours.palette.onSurfaceVariant
                             font: Tokens.font.body.small
                         }
                     }
@@ -391,7 +392,7 @@ Item {
             StyledText {
                 text: Tr.tr("↵ Copy  ·  Shift+↵ Paste")
                 font: Tokens.font.label.small
-                color: Colours.palette.m3onSurfaceVariant
+                color: Colours.palette.onSurfaceVariant
             }
         }
     }

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -64,7 +65,7 @@ Item {
             Layout.fillHeight: true
 
             radius: Tokens.rounding.extraLarge
-            color: Colours.tPalette.m3surfaceContainerLow
+            color: Colours.tPalette.surfaceContainerLow
 
             // Always there: it also puts away the popups of what it lists
             Page {
@@ -110,7 +111,7 @@ Item {
             Layout.fillWidth: true
             implicitHeight: 1
 
-            color: Colours.tPalette.m3outlineVariant
+            color: Colours.tPalette.outlineVariant
         }
     }
 
@@ -145,7 +146,7 @@ Item {
             if (Math.max(Math.abs(dx), Math.abs(dy)) < 4)
                 return;
             const at = mapToItem(layout, x, y);
-            // To the right clears notifications (NotifGroup.qml), and there is no tab on that side of them anyway
+            // To the right clears notifications (NotifDockList.qml), and there is no tab on that side of them anyway
             const page = Math.abs(dx) < Math.abs(dy) * 1.2 || (root.tabIndex === 0 && dx > 0) || taken(layout, at.x, at.y);
             gesture = page ? "page" : "tabs";
         }
@@ -239,8 +240,8 @@ Item {
         verticalPadding: Tokens.padding.small
         spacing: Tokens.spacing.small * labelReveal
         labelReveal: Math.max(0, Math.min(1, openness))
-        inactiveColour: current ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainerLow
-        inactiveOnColour: current ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+        inactiveColour: current ? Colours.palette.primary : Colours.tPalette.surfaceContainerLow
+        inactiveOnColour: current ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
         onClicked: root.screenState.sidebarTab = tab
 
         Behavior on openness {

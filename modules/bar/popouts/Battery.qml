@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -139,8 +140,8 @@ Column {
             }
 
             color: BatteryChargeLimit.limitReached
-                ? Colours.palette.m3primary
-                : Colours.palette.m3onSurface
+                ? Colours.palette.primary
+                : Colours.palette.onSurface
 
             elide: Text.ElideRight
         }
@@ -154,13 +155,13 @@ Column {
                     ? `${Math.round(UPower.displayDevice.percentage * 100)}%`
                     : ""
 
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
             }
 
             StyledText {
                 visible: UPower.displayDevice.isLaptopBattery
                 text: `(${BatteryChargeLimit.limit}%)`
-                color: Colours.palette.m3primary
+                color: Colours.palette.primary
             }
         }
     }
@@ -171,7 +172,7 @@ Column {
 
         StyledText {
             text: qsTr("Power")
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font: Tokens.font.body.small
         }
 
@@ -198,7 +199,7 @@ Column {
                 ).toFixed(1)} W`;
             }
 
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font: Tokens.font.body.small
             animate: true
         }
@@ -215,7 +216,7 @@ Column {
                 ? qsTr("Status")
                 : qsTr("Time remaining")
 
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font: Tokens.font.body.small
         }
 
@@ -248,7 +249,7 @@ Column {
                     : "...";
             }
 
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font: Tokens.font.body.small
             animate: true
         }
@@ -265,7 +266,7 @@ Column {
             implicitWidth: child.implicitWidth + Tokens.padding.medium * 2
             implicitHeight: child.implicitHeight + Tokens.padding.large
 
-            color: Colours.palette.m3error
+            color: Colours.palette.error
             radius: Tokens.rounding.large
 
             Column {
@@ -279,20 +280,20 @@ Column {
 
                     MaterialIcon {
                         text: "warning"
-                        color: Colours.palette.m3onError
+                        color: Colours.palette.onError
                     }
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         // TRANSLATORS: charger or thermal warning: the battery cannot draw full power
                         text: Tr.tr("Performance degraded")
-                        color: Colours.palette.m3onError
+                        color: Colours.palette.onError
                         font: Tokens.font.title.small
                     }
 
                     MaterialIcon {
                         text: "warning"
-                        color: Colours.palette.m3onError
+                        color: Colours.palette.onError
                     }
                 }
 
@@ -300,7 +301,7 @@ Column {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     text: root.perfDegradationToString(PowerProfiles.degradationReason)
-                    color: Colours.palette.m3onError
+                    color: Colours.palette.onError
                 }
             }
         }
@@ -332,13 +333,13 @@ Column {
                 perf.implicitHeight
             ) + Tokens.padding.small
 
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         radius: Tokens.rounding.full
 
         StyledRect {
             id: indicator
 
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
             radius: Tokens.rounding.full
             state: profiles.current
 
@@ -405,8 +406,8 @@ Column {
 
     IconTextButton {
         width: parent.width
-        inactiveColour: Colours.palette.m3primaryContainer
-        inactiveOnColour: Colours.palette.m3onPrimaryContainer
+        inactiveColour: Colours.palette.primaryContainer
+        inactiveOnColour: Colours.palette.onPrimaryContainer
         verticalPadding: Tokens.padding.extraSmall
         text: Tr.tr("Open performance")
         icon: "speed"
@@ -438,8 +439,8 @@ Column {
             radius: Tokens.rounding.full
 
             color: profiles.current === parent.icon
-                ? Colours.palette.m3onPrimary
-                : Colours.palette.m3onSurface
+                ? Colours.palette.onPrimary
+                : Colours.palette.onSurface
 
             onClicked: PowerProfiles.profile = parent.profile
         }
@@ -453,8 +454,8 @@ Column {
             fontStyle: Tokens.font.icon.large
 
             color: profiles.current === text
-                ? Colours.palette.m3onPrimary
-                : Colours.palette.m3onSurfaceVariant
+                ? Colours.palette.onPrimary
+                : Colours.palette.onSurfaceVariant
 
             fill: profiles.current === text ? 1 : 0
 

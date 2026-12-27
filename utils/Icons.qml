@@ -147,20 +147,6 @@ Singleton {
         return Quickshell.iconPath(icon);
     }
 
-    // Chromium-based apps (Vivaldi, Chrome, ...) send appIcon as a file:// URL to a temp file
-    // they delete later, and Quickshell.iconPath() can't resolve file:// URLs anyway.
-    // Prefer the app's themed icon in that case, falling back to the bare file path.
-    function getNotifAppIcon(appIcon: string, appName: string, desktopEntry: string): string {
-        if (!appIcon.startsWith("file://") && !appIcon.startsWith("/"))
-            return appIcon;
-
-        const entry = (desktopEntry && DesktopEntries.byId(desktopEntry)) || DesktopEntries.heuristicLookup(appName);
-        if (entry?.icon)
-            return entry.icon;
-
-        return appIcon.startsWith("file://") ? decodeURIComponent(appIcon.slice(7)) : appIcon;
-    }
-
     function getAppCategoryIcon(name: string, fallback: string): string {
         const match = matchIconRuleList(name, GlobalConfig.bar.workspaces.windowIcons);
         if (match)
@@ -203,7 +189,7 @@ Singleton {
     }
 
     function getNotifIcon(summary: string, urgency: int): string {
-        const fallback = urgency === NotificationUrgency.Critical ? "release_alert" : "chat";
+        const fallback = urgency === NotificationUrgency.Critical ? "priority_high" : "chat";
         return matchIcon(summary.toLowerCase(), notifIconRules, fallback);
     }
 
