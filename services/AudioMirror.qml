@@ -39,12 +39,9 @@ Singleton {
     // switched on
     readonly property PwNode primary: Audio.sink
     readonly property string primaryName: root.primary?.name ?? ""
-    // The device the sound already ends up on. While the equalizer is on this is not the default
-    // sink but the device its chain hands off to, and mirroring onto it would play it twice
-    readonly property string deviceName: Audio.sink?.name ?? ""
 
     // The devices that can be added: every output except the one already carrying the sound
-    readonly property var available: Audio.sinks.filter(n => n.name !== root.deviceName && n.name !== root.primaryName)
+    readonly property var available: Audio.sinks.filter(n => n.name !== root.primaryName)
 
     // "<source>\u0001<target>" per running mirror. The source is in the key rather than read inside
     // the delegate so that changing the output tears the loopbacks down and brings them back up
@@ -55,7 +52,7 @@ Singleton {
 
         const out = [];
         for (const node of Audio.sinks) {
-            if (node.name === root.primaryName || node.name === root.deviceName)
+            if (node.name === root.primaryName)
                 continue;
 
             if (root.targets.includes(node.name))
@@ -64,9 +61,6 @@ Singleton {
         return out;
     }
     readonly property int count: root.mirrors.length
-    // A device that was asked for and is not there, so the settings can say so rather than leaving
-    // a switch on with nothing behind it
-    readonly property int waitingCount: root.targets.filter(name => name !== root.deviceName && name !== root.primaryName && !Audio.sinks.some(n => n.name === name)).length
 
     readonly property string nodePrefix: "caelestia-mirror"
     // Set once the loopbacks of an earlier shell have been cleared, so none is started before then

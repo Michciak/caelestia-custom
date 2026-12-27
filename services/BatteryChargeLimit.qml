@@ -70,15 +70,6 @@ Singleton {
             }
         }
 
-        onTextChanged: {
-            const value = Number(limitFile.text().trim());
-
-            if (root.allowedLimits.includes(value)) {
-                root.limit = value;
-                root.ready = true;
-            }
-        }
-
         onFileChanged: reload()
     }
 

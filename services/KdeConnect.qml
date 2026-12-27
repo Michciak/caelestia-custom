@@ -136,7 +136,7 @@ Singleton {
 
         command: ["zenity", "--file-selection", "--multiple", "--separator=\n"]
         stdout: StdioCollector {
-            onStreamFinished: root.share(picker.device, text.split("\n").filter(Boolean).map(p => `file://${p.split("/").map(encodeURIComponent).join("/")}`))
+            onStreamFinished: root.share(picker.device, text.split("\n").filter(Boolean).map(p => Shelf.toUri(p)))
         }
     }
 }

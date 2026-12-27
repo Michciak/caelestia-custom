@@ -33,7 +33,7 @@ Singleton {
     property var tasks: []
     // The list that was last on show, kept with the lists themselves so that closing the sidebar,
     // switching tabs or restarting the shell all come back to the one being worked on rather than
-    // to the first one. Set by the to-do tab (modules/todopopout/Content.qml)
+    // to the first one. Set by the to-do tab (modules/sidebar/todo/TodoTab.qml)
     property string lastListId: root.defaultListId
     property int revision
     property bool imported: false
@@ -340,7 +340,9 @@ Singleton {
                 }
             }
         } catch (e) {
-            console.warn(lc, `Unable to parse the to-do list: ${e}`);
+            // The next change overwrites the file, so what is in it is set aside first
+            console.warn(lc, `Unable to parse the to-do list, keeping it as todo.json.broken: ${e}`);
+            Quickshell.execDetached(["cp", root.storePath, `${root.storePath}.broken`]);
         }
 
         root.revision++;

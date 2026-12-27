@@ -20,7 +20,6 @@ Singleton {
             reminders: true
         })
     property bool loaded: false
-    readonly property bool syncing: syncProc.running
     property double lastSync: 0
 
     // Map "y-m-d" -> array of events touching that day; rebuilt when events change

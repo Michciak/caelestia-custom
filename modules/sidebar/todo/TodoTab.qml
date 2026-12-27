@@ -12,7 +12,7 @@ import qs.components.controls
 import qs.services
 import qs.modules.launcher.services
 
-// The to-do list: the third tab of the notification popout (see modules/notifpopout/Content.qml),
+// The to-do list: a tab of the sidebar (see modules/sidebar/Content.qml),
 // with a list-of-lists tab strip, the tasks in the chosen list (wrapping properly, unlike the
 // one-line launcher entries), and an add-task field. Click a task's text to rename it in place;
 // the clock icon opens the small deadline/reminder editor underneath it.
@@ -301,11 +301,6 @@ Item {
                                 FrameAnimation {
                                     running: goop.placed && (Math.abs(goop.edgeL - goop.targetLeft) > 0.3 || Math.abs(goop.edgeR - goop.targetRight) > 0.3)
                                     onTriggered: {
-                                        if (!true) {
-                                            goop.edgeL = goop.targetLeft;
-                                            goop.edgeR = goop.targetRight;
-                                            return;
-                                        }
                                         const dt = Math.min(frameTime, 0.05);
                                         // The edge out in front moves fast, the one behind slow
                                         const goingRight = goop.targetLeft > goop.edgeL;

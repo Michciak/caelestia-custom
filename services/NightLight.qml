@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Caelestia
+import Caelestia.I18n
 import qs.utils
 import "NightLightSchedule.js" as Schedule
 
@@ -89,7 +90,7 @@ Singleton {
         if (setter.running)
             return;
         if (!available) {
-            Toaster.toast(qsTr("Night Light unavailable"), qsTr("Install hyprsunset and start it with hyprsunset --temperature 6500."), "nightlight");
+            Toaster.toast(Tr.tr("Night Light unavailable"), Tr.tr("Install hyprsunset and start it with hyprsunset --temperature 6500."), "nightlight");
             refresh();
             return;
         }
@@ -152,7 +153,7 @@ Singleton {
         onExited: (code, status) => {
             if (code !== 0 || setterOutput.text.trim() !== "ok") {
                 if (root.manualRequest)
-                    Toaster.toast(qsTr("Night Light failed"), qsTr("Could not change colour temperature. Check that hyprsunset is running."), "nightlight");
+                    Toaster.toast(Tr.tr("Night Light failed"), Tr.tr("Could not change colour temperature. Check that hyprsunset is running."), "nightlight");
                 // The next timer tick retries; avoid an immediate failure loop.
                 return;
             }
@@ -162,7 +163,8 @@ Singleton {
 
     // Also catches schedule transitions after suspend, clock changes, or daemon restarts.
     Timer {
-        interval: 3000
+        // Often only until hyprsunset is up
+        interval: root.available ? 30000 : 3000
         running: true
         repeat: true
         triggeredOnStart: true
