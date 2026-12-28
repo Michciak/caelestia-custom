@@ -31,6 +31,8 @@ Item {
     readonly property list<HyprlandToplevel> toplevels: Hypr.toplevelsForWs(ws, GlobalConfig.bar.workspaces.ignoredTags)
     readonly property bool isOccupied: toplevels.length > 0
     readonly property bool hasWindows: isOccupied && showWindows && Config.bar.workspaces.maxWindowIcons > 0
+    readonly property alias indicator: indicator
+    readonly property bool customLayout: WsLayouts.isCustom(ws)
     readonly property bool focused: !!ws && activeWsAddress === ws
     readonly property list<int> focusedShapeList: [MaterialShape.Slanted, MaterialShape.Oval, MaterialShape.Pill, MaterialShape.Triangle, MaterialShape.Arrow, MaterialShape.Diamond, MaterialShape.Pentagon, MaterialShape.Gem, MaterialShape.VerySunny, MaterialShape.Sunny, MaterialShape.Cookie4Sided, MaterialShape.Cookie6Sided, MaterialShape.Cookie7Sided, MaterialShape.Cookie9Sided, MaterialShape.Cookie12Sided, MaterialShape.Clover4Leaf, MaterialShape.SoftBurst, MaterialShape.Ghostish]
 
@@ -61,7 +63,7 @@ Item {
     }
 
     anchors.horizontalCenter: parent?.horizontalCenter
-    LazyListView.preferredHeight: LazyListView.removing ? 0 : layout.implicitHeight + (hasWindows ? Tokens.padding.extraSmall : 0)
+    LazyListView.preferredHeight: LazyListView.removing ? 0 : layout.implicitHeight + (hasWindows || customLayout ? Tokens.padding.extraSmall : 0)
     LazyListView.visibleHeight: LazyListView.preferredHeight
 
     opacity: LazyListView.removing || LazyListView.adding ? 0 : 1
@@ -193,6 +195,23 @@ Item {
             }
 
             onItemChanged: root.updateShape()
+        }
+
+        // Marks a layout other than the default
+        Loader {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: -Tokens.spacing.extraSmall
+            Layout.bottomMargin: Tokens.spacing.extraSmall
+            visible: active
+            active: root.customLayout
+
+            sourceComponent: LayoutGlyph {
+                implicitWidth: 14
+                implicitHeight: 9
+                gap: 1
+                rects: WsLayouts.rectsFor(root.ws)
+                color: root.fgColour
+            }
         }
 
         Loader {

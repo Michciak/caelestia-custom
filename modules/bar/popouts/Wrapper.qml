@@ -27,7 +27,13 @@ Item {
 
     property alias currentName: popoutState.currentName
     property alias hasCurrent: popoutState.hasCurrent
+    property alias workspace: popoutState.workspace
     property real currentCenter
+
+    readonly property WsLayout layoutMenu: currentName === "wslayout" && !isDetached ? current as WsLayout : null
+    readonly property real layoutMenuPadding: (content.item as Content)?.padding ?? 0
+    // Part of the height that is centred on currentCenter: only the top row of the layout menu
+    readonly property real anchorHeight: layoutMenu ? layoutMenu.rowHeight + layoutMenuPadding * 2 : nonAnimHeight
 
     property string detachedMode
     property string queuedMode
@@ -78,6 +84,11 @@ Item {
     }
 
     Keys.onPressed: event => {
+        if (layoutMenu && hasCurrent) {
+            event.accepted = layoutMenu.handleKey(event.key);
+            return;
+        }
+
         // Don't intercept keys when password popout is active - let it handle them
         if (currentName === "wirelesspassword") {
             event.accepted = false;
@@ -97,7 +108,7 @@ Item {
     }
 
     Binding {
-        when: root.isDetached || (root.hasCurrent && root.currentName === "wirelesspassword")
+        when: root.isDetached || (root.hasCurrent && ["wirelesspassword", "wslayout"].includes(root.currentName))
 
         target: QsWindow.window
         property: "WlrLayershell.keyboardFocus"

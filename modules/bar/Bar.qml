@@ -30,6 +30,18 @@ ColumnLayout {
         }
     }
 
+    function toggleLayoutMenu(ws: string, item: Item): void {
+        if (popouts.hasCurrent && popouts.currentName === "wslayout" && popouts.workspace === ws) {
+            popouts.hasCurrent = false;
+            return;
+        }
+
+        popouts.workspace = ws;
+        popouts.currentName = "wslayout";
+        popouts.currentCenter = item.mapToItem(root, 0, item.height / 2).y;
+        popouts.hasCurrent = true;
+    }
+
     function checkPopout(y: real): void {
         const ch = childAt(width / 2, y) as EntryWrapper;
 
@@ -141,6 +153,7 @@ ColumnLayout {
                         objectName: "taskbarWorkspaces"
                         screen: root.screen
                         fullscreen: root.fullscreen
+                        onLayoutMenuRequested: (ws, item) => root.toggleLayoutMenu(ws, item)
                     }
                 }
             }

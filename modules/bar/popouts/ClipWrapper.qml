@@ -25,7 +25,7 @@ Item {
         if (content.isDetached)
             return (parent.height - content.nonAnimHeight) / 2;
 
-        const off = content.currentCenter - borderThickness - content.nonAnimHeight / 2;
+        const off = content.currentCenter - borderThickness - content.anchorHeight / 2;
         const diff = parent.height - Math.floor(off + content.nonAnimHeight);
         if (diff < 0)
             return off + diff;

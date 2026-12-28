@@ -56,6 +56,8 @@ ClipRect {
 
     property real blur: onSpecial ? 1 : 0
 
+    signal layoutMenuRequested(ws: string, item: Item)
+
     function workspaceIndex(ws: string): int {
         if (!Config.bar.workspaces.showUnoccupied)
             return wsAddresses.indexOf(ws);
@@ -176,14 +178,20 @@ ClipRect {
 
         MouseArea {
             anchors.fill: workspaces
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: event => {
-                const ws = (workspaces.itemAt(event.x, event.y) as Workspace)?.ws;
+                const item = workspaces.itemAt(event.x, event.y) as Workspace;
+                const ws = item?.ws;
                 if (!ws)
                     return;
+                if (event.button === Qt.RightButton) {
+                    Hypr.toggleSpecial("special");
+                    return;
+                }
                 if (Hypr.focusedWorkspace?.address !== ws)
                     Hypr.focusWorkspace(ws);
                 else
-                    Hypr.toggleSpecial("special");
+                    root.layoutMenuRequested(ws, item.indicator);
             }
         }
 

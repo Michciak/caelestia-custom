@@ -20,14 +20,16 @@ Item {
         return acc;
     }, {})
 
-    implicitWidth: currentPopout ? currentPopout.implicitWidth + Tokens.padding.large * 2 : 0
-    implicitHeight: currentPopout ? currentPopout.implicitHeight + Tokens.padding.large * 2 : 0
+    readonly property real padding: currentPopout?.padding ?? Tokens.padding.large
+
+    implicitWidth: currentPopout ? currentPopout.implicitWidth + padding * 2 : 0
+    implicitHeight: currentPopout ? currentPopout.implicitHeight + padding * 2 : 0
 
     Item {
         id: content
 
         anchors.fill: parent
-        anchors.margins: Tokens.padding.large
+        anchors.margins: root.padding
 
         Popout {
             name: "activewindow"
@@ -127,6 +129,18 @@ Item {
         }
 
         Popout {
+            name: "wslayout"
+            padding: Tokens.padding.extraSmall
+            // The row stays put while the column below it comes and goes
+            anchors.centerIn: undefined
+            anchors.left: parent.left
+            anchors.top: parent.top
+            sourceComponent: WsLayout {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
             name: "calendar"
             sourceComponent: CalendarPopout {
                 popouts: root.popouts
@@ -175,6 +189,7 @@ Item {
         required property string name
         readonly property bool shouldBeActive: root.popouts.currentName === name
         property bool ready: true
+        property real padding: Tokens.padding.large
 
         anchors.centerIn: parent
 

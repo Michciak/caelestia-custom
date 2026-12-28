@@ -107,15 +107,32 @@ Item {
 
         // Extra width to prevent vertical movement deformation partially detaching panel from bar
         property real extraWidth: root.panels.popouts.isDetached ? 0 : 0.2
+        readonly property bool layoutMenu: !!root.panels.popouts.layoutMenu
 
         panel: root.panels.popoutsWrapper
         deformAmount: root.panels.popouts.isDetached ? 0.05 : root.panels.popouts.hasCurrent ? 0.15 : 0.1
         x: root.panels.popoutsWrapper.x + root.panels.popouts.x + root.bar.implicitWidth - root.panels.popouts.width * extraWidth
         implicitWidth: root.panels.popouts.width * (1 + extraWidth)
+        implicitHeight: layoutMenu ? Math.min(panel.height, root.panels.popouts.anchorHeight) : panel.height
+        radius: layoutMenu ? Tokens.rounding.large : Tokens.rounding.extraLarge
 
         Behavior on extraWidth {
             Anim {}
         }
+    }
+
+    // Column of the layout menu, which hangs from the row that popoutBg draws
+    PanelBg {
+        readonly property var menu: root.panels.popouts.layoutMenu
+
+        panel: root.panels.popoutsWrapper
+        x: popoutBg.panel.x + root.panels.popouts.x + root.bar.implicitWidth + (menu?.columnX ?? 0)
+        implicitWidth: menu ? menu.columnWidth + root.panels.popouts.layoutMenuPadding * 2 : 0
+        // Starts inside the row, as two edges on top of each other would bulge
+        readonly property real inset: root.panels.popouts.anchorHeight / 2
+        y: panel.y + root.borderThickness + inset
+        implicitHeight: menu ? Math.max(0, panel.height - inset) : 0
+        radius: Tokens.rounding.large
     }
 
     component PanelBg: BlobRect {
