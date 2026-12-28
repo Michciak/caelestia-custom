@@ -168,7 +168,7 @@ Item {
         StateLayer {
             radius: item.radius
             color: Colours.palette.onSurface
-            disabled: !item.modelData.location && !item.modelData.description
+            disabled: !item.expanded && !title.truncated && !item.modelData.location && !item.modelData.description
             onClicked: item.expanded = !item.expanded
         }
 
@@ -191,9 +191,12 @@ Item {
                 spacing: 2
 
                 StyledText {
+                    id: title
+
                     Layout.fillWidth: true
                     text: item.modelData.title
-                    elide: Text.ElideRight
+                    wrapMode: item.expanded ? Text.Wrap : Text.NoWrap
+                    elide: item.expanded ? Text.ElideNone : Text.ElideRight
                     color: Colours.palette.onSurface
                     font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
                 }
@@ -203,6 +206,25 @@ Item {
                     text: Calendar.timeRange(item.modelData) + (Calendar.calendars.length > 1 ? " · " + item.modelData.calendar : "")
                     color: Colours.palette.onSurfaceVariant
                     font: Tokens.font.body.small
+                }
+
+                // Statutory day off (public holiday)
+                StyledRect {
+                    Layout.topMargin: 2
+                    visible: item.modelData.dayOff ?? false
+                    implicitWidth: dayOffLabel.implicitWidth + Tokens.padding.medium * 2
+                    implicitHeight: dayOffLabel.implicitHeight + 4
+                    radius: Tokens.rounding.full
+                    color: Colours.palette.primaryContainer
+
+                    StyledText {
+                        id: dayOffLabel
+
+                        anchors.centerIn: parent
+                        text: "Dzień ustawowo wolny"
+                        color: Colours.palette.onPrimaryContainer
+                        font: Tokens.font.label.small
+                    }
                 }
 
                 StyledText {

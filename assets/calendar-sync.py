@@ -3,7 +3,8 @@
 
 Output (stdout): {"events": [...], "errors": [...], "calendars": [...]}
 Each event: uid, title, start, end (ms since epoch), allDay, location, description,
-calendar, colour, alarms (minutes before start; empty list = use default).
+calendar, colour, alarms (minutes before start; empty list = use default),
+dayOff (public holiday from Google's Polish holidays calendar).
 
 Feeds are cached in ~/.cache/caelestia/calendar/ so the last good copy is used when offline.
 """
@@ -13,6 +14,7 @@ import hashlib
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 
 import icalendar
@@ -77,6 +79,20 @@ def alarms_of(ev) -> list[int]:
     return sorted(set(m for m in out if m >= 0))
 
 
+def holiday_info(url: str, description: str) -> tuple[str, bool]:
+    """Description and day-off flag for an event, fixing Google's holiday labels.
+
+    Google's Polish holidays calendar labels every observance (Mother's Day, New Year's Eve...)
+    "Święto religijne" and adds a hint on hiding them; "Święto państwowe" are the statutory days off.
+    """
+    if "holiday@group.v.calendar.google.com" not in urllib.parse.unquote(url):
+        return description, False
+    label = description.strip().split("\n", 1)[0].strip()
+    if label == "Święto religijne":
+        return "Dzień okolicznościowy", False
+    return description, label == "Święto państwowe"
+
+
 def main() -> None:
     cfg = load_config()
     calendars = cfg.get("calendars", [])
@@ -100,6 +116,7 @@ def main() -> None:
                 s = ev.get("DTSTART").dt
                 all_day = not isinstance(s, dt.datetime)
                 e = ev.get("DTEND").dt if ev.get("DTEND") else (s + dt.timedelta(days=1) if all_day else s)
+                description, day_off = holiday_info(url, str(ev.get("DESCRIPTION", "")))
                 events.append({
                     "uid": str(ev.get("UID", "")),
                     "title": str(ev.get("SUMMARY", "")) or "(no title)",
@@ -107,7 +124,8 @@ def main() -> None:
                     "end": to_ms(e, all_day),
                     "allDay": all_day,
                     "location": str(ev.get("LOCATION", "")),
-                    "description": str(ev.get("DESCRIPTION", "")),
+                    "description": description,
+                    "dayOff": day_off,
                     "calendar": name,
                     "colour": colour,
                     "alarms": alarms_of(ev),
