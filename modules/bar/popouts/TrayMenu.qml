@@ -3,17 +3,19 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Quickshell
-import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.I18n
-import Caelestia.Scheme
 import qs.components
+import qs.modules.bar.popouts.cards
 
 StackView {
     id: root
 
     required property PopoutState popouts
     required property QsMenuHandle trayItem
+
+    // As tall as the popout around it at any moment, for the menus to hold on to its top edge
+    property real shownHeight: implicitHeight
 
     implicitWidth: (currentItem as SubMenu)?.hasChildren ? currentItem.implicitWidth : -Tokens.padding.large * 2
     implicitHeight: (currentItem as SubMenu)?.hasChildren ? currentItem.implicitHeight : -Tokens.padding.large * 2
@@ -22,10 +24,23 @@ StackView {
         handle: root.trayItem
     }
 
-    pushEnter: NoAnim {}
-    pushExit: NoAnim {}
-    popEnter: NoAnim {}
-    popExit: NoAnim {}
+    // A submenu comes from the right and goes back there
+    pushEnter: MenuEnter {
+        side: 1
+    }
+    pushExit: MenuExit {
+        side: -1
+    }
+    popEnter: MenuEnter {
+        side: -1
+    }
+    popExit: MenuExit {
+        side: 1
+    }
+
+    Behavior on shownHeight {
+        Anim {}
+    }
 
     Component {
         id: subMenuComp
@@ -33,40 +48,30 @@ StackView {
         SubMenu {}
     }
 
-    component NoAnim: Transition {
-        NumberAnimation {
-            duration: 0
-        }
-    }
-
     component SubMenu: Column {
         id: menu
 
         required property QsMenuHandle handle
-        readonly property bool hasChildren: menuOpener.children.values.some(e => !e.isSeparator)
-        property bool isSubMenu
-        property bool shown
-
-        padding: Tokens.padding.small
-        spacing: Tokens.spacing.small
-
-        opacity: shown ? 1 : 0
-        scale: shown ? 1 : 0.8
-
-        Component.onCompleted: shown = true
-        StackView.onActivating: shown = true
-        StackView.onDeactivating: shown = false
-        StackView.onRemoved: destroy()
-
-        Behavior on opacity {
-            Anim {
-                type: Anim.DefaultEffects
+        // What is between two separators goes in a card of its own
+        readonly property var groups: {
+            const groups = [[]];
+            for (const entry of menuOpener.children.values) {
+                if (entry.isSeparator)
+                    groups.push([]);
+                else
+                    groups[groups.length - 1].push(entry);
             }
+            return groups.filter(g => g.length > 0);
+        }
+        readonly property bool hasChildren: groups.length > 0
+        property bool isSubMenu
+
+        spacing: Tokens.spacing.medium
+        transform: Translate {
+            y: (root.height - root.shownHeight) / 2
         }
 
-        Behavior on scale {
-            Anim {}
-        }
+        StackView.onRemoved: destroy()
 
         QsMenuOpener {
             id: menuOpener
@@ -75,101 +80,31 @@ StackView {
         }
 
         Repeater {
-            model: menuOpener.children
+            model: menu.groups
 
-            StyledRect {
-                id: item
+            Card {
+                id: group
 
-                required property QsMenuEntry modelData
+                required property var modelData
 
-                implicitWidth: Tokens.sizes.bar.trayMenuWidth
-                implicitHeight: modelData.isSeparator ? 1 : children.implicitHeight
+                width: Tokens.sizes.bar.trayMenuWidth
 
-                radius: Tokens.rounding.full
-                color: modelData.isSeparator ? Colours.palette.outlineVariant : "transparent"
+                Column {
+                    Repeater {
+                        model: group.modelData
 
-                Loader {
-                    id: children
-
-                    asynchronous: true
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-
-                    active: !item.modelData.isSeparator
-
-                    sourceComponent: Item {
-                        implicitHeight: label.implicitHeight
-
-                        StateLayer {
-                            anchors.margins: -Tokens.padding.extraSmall / 2
-                            anchors.leftMargin: -Tokens.padding.small
-                            anchors.rightMargin: -Tokens.padding.small
-
-                            radius: item.radius
-                            disabled: !item.modelData.enabled
-
+                        MenuRow {
                             onClicked: {
-                                const entry = item.modelData;
+                                const entry = modelData;
                                 if (entry.hasChildren)
                                     root.push(subMenuComp.createObject(null, {
                                         handle: entry,
                                         isSubMenu: true
                                     }));
                                 else {
-                                    item.modelData.triggered();
+                                    entry.triggered();
                                     root.popouts.hasCurrent = false;
                                 }
-                            }
-                        }
-
-                        Loader {
-                            id: icon
-
-                            asynchronous: true
-                            anchors.left: parent.left
-
-                            active: item.modelData.icon !== ""
-
-                            sourceComponent: IconImage {
-                                asynchronous: true
-                                implicitSize: label.implicitHeight
-
-                                source: item.modelData.icon
-                            }
-                        }
-
-                        StyledText {
-                            id: label
-
-                            anchors.left: icon.right
-                            anchors.leftMargin: icon.active ? Tokens.spacing.medium : 0
-
-                            text: labelMetrics.elidedText
-                            color: item.modelData.enabled ? Colours.palette.onSurface : Colours.palette.outline
-                        }
-
-                        TextMetrics {
-                            id: labelMetrics
-
-                            text: item.modelData.text
-                            font: label.font
-
-                            elide: Text.ElideRight
-                            elideWidth: root.Tokens.sizes.bar.trayMenuWidth - (icon.active ? icon.implicitWidth + label.anchors.leftMargin : 0) - (expand.active ? expand.implicitWidth + root.Tokens.spacing.medium : 0)
-                        }
-
-                        Loader {
-                            id: expand
-
-                            asynchronous: true
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.right: parent.right
-
-                            active: item.modelData.hasChildren
-
-                            sourceComponent: MaterialIcon {
-                                text: "chevron_right"
-                                color: item.modelData.enabled ? Colours.palette.onSurface : Colours.palette.outline
                             }
                         }
                     }
@@ -177,53 +112,15 @@ StackView {
             }
         }
 
-        Loader {
-            asynchronous: true
-            active: menu.isSubMenu
+        Card {
+            width: Tokens.sizes.bar.trayMenuWidth
+            visible: menu.isSubMenu
+            clickable: true
+            onClicked: root.pop()
 
-            sourceComponent: Item {
-                implicitWidth: back.implicitWidth
-                implicitHeight: back.implicitHeight + Tokens.spacing.extraSmall
-
-                Item {
-                    anchors.bottom: parent.bottom
-                    implicitWidth: back.implicitWidth
-                    implicitHeight: back.implicitHeight
-
-                    StyledRect {
-                        anchors.fill: parent
-                        anchors.margins: -Tokens.padding.extraSmall / 2
-                        anchors.leftMargin: -Tokens.padding.small
-                        anchors.rightMargin: -Tokens.padding.large
-
-                        radius: Tokens.rounding.full
-                        color: Colours.palette.secondaryContainer
-
-                        StateLayer {
-                            radius: parent.radius
-                            color: Colours.palette.onSecondaryContainer
-                            onClicked: root.pop()
-                        }
-                    }
-
-                    Row {
-                        id: back
-
-                        anchors.verticalCenter: parent.verticalCenter
-
-                        MaterialIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "chevron_left"
-                            color: Colours.palette.onSecondaryContainer
-                        }
-
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: Tr.trCtx("Back", "button")
-                            color: Colours.palette.onSecondaryContainer
-                        }
-                    }
-                }
+            CardHead {
+                icon: "chevron_left"
+                title: Tr.trCtx("Back", "button")
             }
         }
     }

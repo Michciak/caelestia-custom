@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
-import Quickshell.Services.UPower
 import Caelestia.Components
 import Caelestia.Config
 import Caelestia.I18n
@@ -59,13 +58,6 @@ StyledRect {
         QuickToggleRow {
             visible: root.needExtraRow
             model: root.needExtraRow ? root.quickToggles.slice(root.splitIndex) : []
-        }
-
-        Loader {
-            Layout.fillWidth: true
-            active: UPower.displayDevice.isLaptopBattery
-
-            sourceComponent: ChargeLimit {}
         }
     }
 

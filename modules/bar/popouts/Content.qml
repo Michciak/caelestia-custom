@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Bluetooth as Bt // Bluetooth is a popout here
 import Quickshell.Services.SystemTray
 import Caelestia.Config
 import qs.components
@@ -101,6 +102,34 @@ Item {
             name: "bluetooth"
             sourceComponent: Bluetooth {
                 popouts: root.popouts
+            }
+        }
+
+        Repeater {
+            model: ScriptModel {
+                values: Bt.Bluetooth.devices.values.filter(d => d.paired || d.connected)
+            }
+
+            Popout {
+                id: deviceMenu
+
+                required property Bt.BluetoothDevice modelData
+
+                name: `device${modelData?.address}`
+                sourceComponent: DeviceMenu {
+                    popouts: root.popouts
+                    device: deviceMenu.modelData
+                }
+
+                // Its icon is gone from the bar then, the list still has it to connect it again
+                Connections {
+                    function onStateChanged(): void {
+                        if (deviceMenu.shouldBeActive && deviceMenu.modelData.state === Bt.BluetoothDeviceState.Disconnected)
+                            root.popouts.currentName = "bluetooth";
+                    }
+
+                    target: deviceMenu.modelData
+                }
             }
         }
 

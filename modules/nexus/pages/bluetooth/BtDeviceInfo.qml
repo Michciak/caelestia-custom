@@ -9,6 +9,7 @@ import Caelestia.I18n
 import Caelestia.Scheme
 import qs.components
 import qs.components.controls
+import qs.services
 import qs.utils
 import qs.modules.nexus.common
 
@@ -100,12 +101,18 @@ PageBase {
 
                 inactiveColour: Colours.palette.primaryContainer
                 inactiveOnColour: Colours.palette.onPrimaryContainer
-                stateLayer.disabled: root.loading
+                stateLayer.disabled: root.device?.state === BluetoothDeviceState.Disconnecting
 
                 implicitWidth: connectBtnContent.implicitWidth + Tokens.padding.extraLarge * 2
                 implicitHeight: connectBtnContent.implicitHeight + Tokens.padding.medium * 2
 
-                onClicked: root.device.connected = !root.connected
+                onClicked: {
+                    // A second click stops it
+                    if (root.device.state === BluetoothDeviceState.Connecting)
+                        BtPairing.cancel(root.device);
+                    else
+                        root.device.connected = !root.connected;
+                }
 
                 AnimLoader {
                     id: connectBtnContent

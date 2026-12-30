@@ -7,6 +7,7 @@ import Caelestia.Config
 import qs.components
 import qs.services
 import qs.modules.bar.components
+import qs.modules.bar.components.status
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.bar.components.workspaces
 
@@ -60,8 +61,13 @@ ColumnLayout {
             const items = (ch.item as StatusIcons).items;
             const icon = items.childAt(items.width / 2, mapToItem(items, 0, y).y);
             if (icon) {
-                popouts.currentName = icon.name;
-                popouts.currentCenter = Qt.binding(() => icon.mapToItem(root, 0, icon.implicitHeight / 2).y);
+                // Connected Bluetooth devices have a menu of their own
+                const bluetooth = icon.item as BluetoothStatus;
+                const device = bluetooth?.deviceAt(mapToItem(bluetooth, 0, y).y) ?? "";
+                const target = bluetooth?.iconOf(device) ?? icon;
+                popouts.currentName = device ? `device${device}` : icon.name;
+                // Not a binding: the icons move when a device comes or goes, but what is clicked in the popout must not
+                popouts.currentCenter = target.mapToItem(root, 0, target.implicitHeight / 2).y;
                 popouts.hasCurrent = true;
             }
         } else if (id === "tray" && Config.bar.popouts.tray) {

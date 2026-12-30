@@ -25,11 +25,10 @@ Item {
         if (content.isDetached)
             return (parent.height - content.nonAnimHeight) / 2;
 
+        // Down at the bottom the centre makes no difference at all: it moves for as long as the icons of the bar do, and
+        // the animation below would start over each time
         const off = content.currentCenter - borderThickness - content.anchorHeight / 2;
-        const diff = parent.height - Math.floor(off + content.nonAnimHeight);
-        if (diff < 0)
-            return off + diff;
-        return Math.max(off, 0);
+        return Math.max(0, Math.min(off, parent.height - content.nonAnimHeight));
     }
 
     Behavior on offsetScale {

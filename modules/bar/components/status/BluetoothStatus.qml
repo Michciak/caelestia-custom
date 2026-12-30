@@ -6,12 +6,31 @@ import Quickshell
 import Quickshell.Bluetooth
 import Caelestia.Config
 import qs.components
-import qs.utils
 
 Item {
     id: root
 
     required property color colour
+
+    // Address of the connected device whose icon is at y, or none for the Bluetooth icon
+    function deviceAt(y: real): string {
+        for (let i = devices.count - 1; i >= 0; i--) {
+            const icon = devices.itemAt(i) as DeviceIcon;
+            if (icon && y >= icon.y - layout.spacing / 2)
+                return icon.modelData?.address ?? "";
+        }
+        return "";
+    }
+
+    // The Bluetooth icon when the device has none any more
+    function iconOf(address: string): Item {
+        for (let i = 0; i < devices.count; i++) {
+            const icon = devices.itemAt(i) as DeviceIcon;
+            if (icon?.modelData?.address === address)
+                return icon;
+        }
+        return bluetoothIcon;
+    }
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -29,6 +48,8 @@ Item {
 
         // Bluetooth icon
         MaterialIcon {
+            id: bluetoothIcon
+
             animate: true
             text: {
                 if (!Bluetooth.defaultAdapter?.enabled)
@@ -42,38 +63,14 @@ Item {
 
         // Connected bluetooth devices
         Repeater {
+            id: devices
+
             model: ScriptModel {
                 values: Bluetooth.devices.values.filter(d => d.state !== BluetoothDeviceState.Disconnected)
             }
 
-            MaterialIcon {
-                id: device
-
-                required property BluetoothDevice modelData
-
-                animate: true
-                text: Icons.getBluetoothIcon(modelData?.icon)
+            DeviceIcon {
                 color: root.colour
-                fill: 1
-
-                SequentialAnimation on opacity {
-                    running: device.modelData?.state !== BluetoothDeviceState.Connected
-                    alwaysRunToEnd: true
-                    loops: Animation.Infinite
-
-                    Anim {
-                        from: 1
-                        to: 0
-                        duration: Tokens.anim.durations.large
-                        easing: Tokens.anim.standardAccel
-                    }
-                    Anim {
-                        from: 0
-                        to: 1
-                        duration: Tokens.anim.durations.large
-                        easing: Tokens.anim.standardDecel
-                    }
-                }
             }
         }
     }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -32,8 +33,15 @@ Item {
 
     readonly property WsLayout layoutMenu: currentName === "wslayout" && !isDetached ? current as WsLayout : null
     readonly property real layoutMenuPadding: (content.item as Content)?.padding ?? 0
-    // Part of the height that is centred on currentCenter: only the top row of the layout menu
-    readonly property real anchorHeight: layoutMenu ? layoutMenu.rowHeight + layoutMenuPadding * 2 : nonAnimHeight
+    // Part of the height that is centred on currentCenter: only the top row of the layout menu. What the list of networks
+    // unfolds by counts twice, for it to grow upwards only and the button to stay under the pointer
+    readonly property real anchorHeight: layoutMenu ? layoutMenu.rowHeight + layoutMenuPadding * 2 : nonAnimHeight + (isDetached ? 0 : (current as Network)?.unfolded ?? 0)
+
+    // In a submenu of a tray icon, or on the way in or out of one. It then stays open without the pointer on it
+    readonly property bool inSubMenu: {
+        const menu = currentName.startsWith("traymenu") ? current as StackView : null;
+        return !!menu && (menu.depth > 1 || menu.busy);
+    }
 
     property string detachedMode
     property string queuedMode
@@ -65,6 +73,7 @@ Item {
     function close(): void {
         hasCurrent = false;
         detachedMode = "";
+        popoutState.device = null;
     }
 
     implicitWidth: nonAnimWidth
@@ -103,7 +112,8 @@ Item {
 
     HyprlandFocusGrab {
         active: root.isDetached
-        windows: [QsWindow.window]
+        // A device can be paired from the settings, which have to stay open while there is something to answer for it
+        windows: BtPairing.window ? [QsWindow.window, BtPairing.window] : [QsWindow.window]
         onCleared: root.close()
     }
 
@@ -157,6 +167,13 @@ Item {
                 nState.animatingContainer: nexus.opacity < 1
                 nState.currentPageIdx: ["appearance", "network", "bluetooth", "audio"].indexOf(root.queuedMode)
                 onClose: root.close()
+
+                Component.onCompleted: {
+                    if (!popoutState.device)
+                        return;
+                    nexusInner.nState.selectedBtDevice = popoutState.device;
+                    nexusInner.nState.openSubPage(1); // Per device info page
+                }
             }
         }
     }

@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import Quickshell.Services.UPower
 import Quickshell.Widgets
 import Caelestia.Config
-import Caelestia.I18n
 import Caelestia.Scheme
 import qs.components
 import qs.services
@@ -14,8 +13,12 @@ import qs.services
 RowLayout {
     id: root
 
+    property string label // What the battery is doing, written on it
+
     readonly property int charge: Math.round(UPower.displayDevice.percentage * 100)
     readonly property bool low: charge < 20 && !BatteryChargeLimit.charging
+    // Not while it is only plugged in, which counts as charging there
+    readonly property string icon: UPower.displayDevice.state === UPowerDeviceState.Charging && !BatteryChargeLimit.limitReached ? "bolt" : ""
     // Where the handle is while dragged, otherwise at the limit that is set
     readonly property int limit: drag.pressed ? drag.value : BatteryChargeLimit.limit
 
@@ -67,6 +70,14 @@ RowLayout {
                 color: Colours.palette.surfaceContainerHighest
             }
 
+            PillText {
+                height: parent.height
+                label: root.label
+                value: `${root.charge}%`
+                icon: root.icon
+                color: Colours.palette.onSurface
+            }
+
             StyledRect {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
@@ -75,31 +86,18 @@ RowLayout {
                 topRightRadius: Tokens.rounding.extraSmall
                 bottomRightRadius: Tokens.rounding.extraSmall
                 color: root.low ? Colours.palette.error : Colours.palette.primary
+                clip: true
+
+                PillText {
+                    height: parent.height
+                    label: root.label
+                    value: `${root.charge}%`
+                    icon: root.icon
+                    color: root.low ? Colours.palette.onError : Colours.palette.onPrimary
+                }
 
                 Behavior on implicitWidth {
                     Anim {}
-                }
-            }
-
-            RowLayout {
-                anchors.left: parent.left
-                anchors.leftMargin: Tokens.padding.large
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Tokens.spacing.extraSmall
-
-                StyledText {
-                    text: `${root.charge}%`
-                    // Next to the fill rather than on it when there is next to none
-                    color: root.charge < 20 ? Colours.palette.onSurface : Colours.palette.onPrimary
-                    font: Tokens.font.body.small
-                }
-
-                MaterialIcon {
-                    visible: BatteryChargeLimit.charging && !BatteryChargeLimit.limitReached
-                    text: "bolt"
-                    color: root.charge < 20 ? Colours.palette.onSurface : Colours.palette.onPrimary
-                    fontStyle: Tokens.font.icon.small
-                    fill: 1
                 }
             }
 

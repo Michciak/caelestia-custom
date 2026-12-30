@@ -127,7 +127,8 @@ Singleton {
     }
 
     function isConnectionCommand(command: list<string>): bool {
-        if (!command || command.length === 0) {
+        // Looking a profile up is no attempt to connect, and a new network has none yet
+        if (!command || command.length === 0 || command.includes("show")) {
             return false;
         }
 

@@ -11,6 +11,7 @@ import qs.services
 import qs.modules.background
 import qs.modules.drawers
 import qs.modules.lock
+import qs.modules.pairing
 import qs.modules.switcher
 import qs.modules.webcam
 import qs.daemons
@@ -29,6 +30,8 @@ ShellRoot {
         NightLight;
         Calendar; // reminders run even when the calendar is never opened
         KeepAwake;
+        PowerModes; // applied even when the battery popout is never opened
+        Pointers; // the settings of mice are there from the start
         AudioMirror;
         Todo; // reminders run even when the sidebar is never opened
         Weather.reload();
@@ -51,6 +54,7 @@ ShellRoot {
     Background {}
     Drawers {}
     Switcher {}
+    Pairing {}
     WebcamMirror {}
 
     Loader {

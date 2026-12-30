@@ -9,6 +9,7 @@ import Caelestia.I18n
 import Caelestia.Scheme
 import qs.components
 import qs.components.controls
+import qs.services
 import qs.utils
 import qs.modules.nexus.common
 
@@ -46,15 +47,17 @@ PageBase {
             placeholderText: root.btEnabled ? Tr.tr("No saved devices") : Tr.tr("Bluetooth disabled")
 
             model: ScriptModel {
-                values: Bluetooth.devices.values.filter(d => d.paired || (d.connected && !d.pairing)).sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name) || a.address.localeCompare(b.address))
+                values: Bluetooth.devices.values.filter(d => d.paired || (d.connected && !BtPairing.pairing.includes(d.dbusPath))).sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name) || a.address.localeCompare(b.address))
             }
 
             delegate: StyledRect {
                 id: device
 
                 required property BluetoothDevice modelData
-                readonly property bool connected: modelData && modelData.state === BluetoothDeviceState.Connected
-                readonly property bool loading: modelData && (modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
+                // Connected to right after it got paired
+                readonly property bool pairing: BtPairing.pairing.includes(modelData?.dbusPath)
+                readonly property bool connected: modelData && modelData.state === BluetoothDeviceState.Connected && !pairing
+                readonly property bool loading: modelData && (pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
                 property real textOpacity: loading ? 0.5 : 1
 
                 anchors.left: savedList.list.contentItem.left
@@ -70,11 +73,15 @@ PageBase {
                 }
 
                 StateLayer {
-                    disabled: device.loading
+                    disabled: device.modelData?.state === BluetoothDeviceState.Disconnecting
                     onClicked: {
-                        if (!device.modelData || device.loading)
+                        if (!device.modelData)
                             return;
-                        device.modelData.connected = !device.connected;
+                        // A second click stops it
+                        if (device.pairing || device.modelData.state === BluetoothDeviceState.Connecting)
+                            BtPairing.cancel(device.modelData);
+                        else
+                            device.modelData.connected = !device.connected;
                     }
                 }
 
@@ -127,7 +134,7 @@ PageBase {
                                 const m = device.modelData;
                                 if (!m)
                                     return "";
-                                if (m.state === BluetoothDeviceState.Connecting)
+                                if (device.pairing || m.state === BluetoothDeviceState.Connecting)
                                     return Tr.trCtx("Connecting...", "bluetooth device state");
                                 if (m.state === BluetoothDeviceState.Disconnecting)
                                     return Tr.trCtx("Disconnecting...", "bluetooth device state");

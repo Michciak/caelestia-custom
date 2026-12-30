@@ -9,6 +9,7 @@ import Caelestia.I18n
 import Caelestia.Scheme
 import qs.components
 import qs.components.controls
+import qs.services
 import qs.utils
 import qs.modules.nexus.common
 
@@ -17,6 +18,8 @@ PageBase {
 
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
     property BluetoothDevice pairingDevice
+    // Not while pairing, which is less reliable during a search
+    readonly property bool scan: visible && BtPairing.pairing.length === 0
 
     function setScan(on: bool): void {
         if (adapter?.enabled)
@@ -28,7 +31,7 @@ PageBase {
 
     Component.onCompleted: setScan(true)
     Component.onDestruction: setScan(false)
-    onVisibleChanged: setScan(visible)
+    onScanChanged: setScan(scan)
 
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -85,7 +88,7 @@ PageBase {
             list.anchors.top: scanIndicator.bottom
 
             model: ScriptModel {
-                values: Bluetooth.devices.values.filter(d => !d.paired).sort((a, b) => (b.pairing - a.pairing) || (!a.deviceName - !b.deviceName) || a.name.localeCompare(b.name) || a.address.localeCompare(b.address))
+                values: Bluetooth.devices.values.filter(d => !d.paired).sort((a, b) => (BtPairing.pairing.includes(b.dbusPath) - BtPairing.pairing.includes(a.dbusPath)) || (!a.deviceName - !b.deviceName) || a.name.localeCompare(b.name) || a.address.localeCompare(b.address))
             }
 
             delegate: Item {
@@ -93,7 +96,8 @@ PageBase {
 
                 required property BluetoothDevice modelData
                 required property int index
-                property real textOpacity: modelData?.pairing ? 0.5 : 1
+                readonly property bool pairing: BtPairing.pairing.includes(modelData?.dbusPath)
+                property real textOpacity: pairing ? 0.5 : 1
 
                 anchors.left: deviceList.list.contentItem.left
                 anchors.right: deviceList.list.contentItem.right
@@ -109,11 +113,16 @@ PageBase {
                     radius: Tokens.rounding.extraSmall
                     bottomLeftRadius: newDevice.index === deviceList?.list.count - 1 ? Tokens.rounding.extraLarge : radius
                     bottomRightRadius: newDevice.index === deviceList?.list.count - 1 ? Tokens.rounding.extraLarge : radius
-                    disabled: newDevice.modelData?.pairing ?? false
-
                     onClicked: {
+                        if (!newDevice.modelData)
+                            return;
+                        // A second click stops it
+                        if (newDevice.pairing) {
+                            BtPairing.cancel(newDevice.modelData);
+                            return;
+                        }
                         root.pairingDevice = newDevice.modelData;
-                        newDevice.modelData?.pair();
+                        BtPairing.pair(newDevice.modelData);
                     }
                 }
 
@@ -147,7 +156,7 @@ PageBase {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: newDevice.modelData?.pairing ? Tr.tr("Pairing...") : (newDevice.modelData?.address ?? "")
+                            text: newDevice.pairing ? Tr.tr("Pairing...") : (newDevice.modelData?.address ?? "")
                             color: Colours.palette.outline
                             font: Tokens.font.label.small
                             elide: Text.ElideRight
@@ -158,7 +167,7 @@ PageBase {
                     Loader {
                         asynchronous: true
                         active: opacity > 0
-                        opacity: newDevice.modelData?.pairing ? 1 : 0
+                        opacity: newDevice.pairing ? 1 : 0
 
                         sourceComponent: LoadingIndicator {
                             implicitSize: Math.round(Tokens.font.icon.medium.pointSize * 1.3)

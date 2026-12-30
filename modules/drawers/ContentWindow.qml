@@ -37,7 +37,8 @@ StyledWindow {
     readonly property real borderLayoutThickness: hasFullscreen ? 0 : contentItem.Config.border.thickness
     readonly property bool panelsAboveToplevels: !hasFullscreen || WlrLayershell.layer === WlrLayer.Overlay
 
-    property color surfaceColour: Colours.tPalette.surface
+    // What is behind would show through sharply without the blur
+    property color surfaceColour: PowerModes.blur ? Colours.tPalette.surface : Colours.palette.surface
 
     readonly property int dragMaskPadding: {
         if (focusGrab.active || panels.popouts.isDetached)
@@ -117,9 +118,9 @@ StyledWindow {
                 return true;
             if (!conf.dashboard.showOnHover && s.dashboard && conf.dashboard.enabled)
                 return true;
-            if (panels.popouts.hasCurrent && panels.popouts.currentName === "wslayout")
+            if (panels.popouts.hasCurrent && ["wslayout", "wirelesspassword"].includes(panels.popouts.currentName))
                 return true;
-            if (panels.popouts.currentName.startsWith("traymenu") && (panels.popouts.current as StackView)?.depth > 1)
+            if (panels.popouts.inSubMenu)
                 return true;
             return false;
         }

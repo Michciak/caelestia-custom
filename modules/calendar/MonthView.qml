@@ -39,6 +39,13 @@ ColumnLayout {
 
     readonly property var locale: Qt.locale("en_GB") // English names, weeks start on Monday
     readonly property real cellSize: large ? 44 : 30
+    readonly property string title: {
+        if (mode === "months")
+            return `${month.getFullYear()}`;
+        if (mode === "years")
+            return `${yearPageStart} – ${yearPageStart + 11}`;
+        return locale.standaloneMonthName(month.getMonth(), Locale.LongFormat) + " " + month.getFullYear();
+    }
     property date today: new Date()
 
     signal dayClicked(date day)
@@ -94,10 +101,10 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
+        visible: root.interactive
         spacing: Tokens.spacing.extraSmall
 
         IconButton {
-            visible: root.interactive
             isRound: true
             icon: "chevron_left"
             type: IconButton.Text
@@ -112,35 +119,26 @@ ColumnLayout {
             implicitHeight: title.implicitHeight + Tokens.padding.extraSmall * 2
 
             StateLayer {
-                visible: root.interactive && root.mode !== "years"
+                visible: root.mode !== "years"
                 radius: Tokens.rounding.full
                 color: Colours.palette.primary
                 onClicked: root.zoomOut()
             }
 
             RowLayout {
-                anchors.centerIn: root.interactive ? parent : undefined
-                anchors.left: root.interactive ? undefined : parent.left
-                anchors.leftMargin: root.interactive ? 0 : Tokens.padding.small
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.centerIn: parent
                 spacing: Tokens.spacing.extraSmall
 
                 StyledText {
                     id: title
 
-                    text: {
-                        if (root.mode === "months")
-                            return `${root.month.getFullYear()}`;
-                        if (root.mode === "years")
-                            return `${root.yearPageStart} – ${root.yearPageStart + 11}`;
-                        return root.locale.standaloneMonthName(root.month.getMonth(), Locale.LongFormat) + " " + root.month.getFullYear();
-                    }
+                    text: root.title
                     color: Colours.palette.primary
                     font: (root.large ? Tokens.font.title.builders.medium : Tokens.font.title.builders.small).capitalisation(Font.Capitalize).build()
                 }
 
                 MaterialIcon {
-                    visible: root.interactive && root.mode !== "years"
+                    visible: root.mode !== "years"
                     text: "arrow_drop_down"
                     color: Colours.palette.primary
                 }
@@ -148,7 +146,7 @@ ColumnLayout {
         }
 
         IconButton {
-            visible: root.interactive && (root.mode !== "days" || root.month.getMonth() !== root.today.getMonth() || root.month.getFullYear() !== root.today.getFullYear())
+            visible: root.mode !== "days" || root.month.getMonth() !== root.today.getMonth() || root.month.getFullYear() !== root.today.getFullYear()
             isRound: true
             icon: "today"
             type: IconButton.Text
@@ -158,7 +156,6 @@ ColumnLayout {
         }
 
         IconButton {
-            visible: root.interactive
             isRound: true
             icon: "chevron_right"
             type: IconButton.Text

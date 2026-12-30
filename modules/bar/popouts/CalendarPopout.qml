@@ -1,36 +1,32 @@
-pragma ComponentBehavior: Bound
-
 import QtQuick
 import Caelestia.Config
-import Caelestia.Scheme
-import qs.components
 import qs.services
+import qs.modules.bar.popouts.cards
 import qs.modules.calendar
 
 // Month grid shown when hovering the bar clock. Click opens the dashboard Calendar tab.
-Item {
+Card {
     id: root
 
     required property PopoutState popouts
 
-    implicitWidth: month.implicitWidth
-    implicitHeight: month.implicitHeight
+    implicitWidth: Tokens.sizes.bar.trayMenuWidth
+    clickable: true
+    onClicked: {
+        root.popouts.hasCurrent = false;
+        Calendar.openDashboard("calendar");
+    }
+
+    CardHead {
+        icon: "calendar_month"
+        title: month.title
+        opens: true
+    }
 
     MonthView {
         id: month
 
-        anchors.fill: parent
         interactive: false
         trimRows: true
-    }
-
-    StateLayer {
-        anchors.margins: -Tokens.padding.small
-        radius: Tokens.rounding.large
-        color: Colours.palette.onSurface
-        onClicked: {
-            root.popouts.hasCurrent = false;
-            Calendar.openDashboard("calendar");
-        }
     }
 }

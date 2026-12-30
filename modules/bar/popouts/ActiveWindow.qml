@@ -3,93 +3,41 @@ import QtQuick.Layouts
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Caelestia.Config
-import Caelestia.Scheme
-import qs.components
 import qs.services
 import qs.utils
+import qs.modules.bar.popouts.cards
 
 Item {
     id: root
 
     required property PopoutState popouts
 
-    implicitWidth: Hypr.activeToplevel ? child.implicitWidth : -Tokens.padding.extraLargeIncreased
-    implicitHeight: child.implicitHeight
+    implicitWidth: Hypr.activeToplevel ? layout.implicitWidth : -Tokens.padding.extraLargeIncreased
+    implicitHeight: layout.implicitHeight
 
-    Column {
-        id: child
+    ColumnLayout {
+        id: layout
 
         anchors.centerIn: parent
         spacing: Tokens.spacing.medium
 
-        RowLayout {
-            id: detailsRow
+        Card {
+            clickable: true
+            onClicked: root.popouts.detachRequested("winfo")
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            spacing: Tokens.spacing.medium
-
-            IconImage {
-                id: icon
-
-                asynchronous: true
-                Layout.alignment: Qt.AlignVCenter
-                implicitSize: details.implicitHeight
-                source: Icons.getAppIcon(Hypr.activeToplevel?.lastIpcObject.class ?? "", "image-missing")
-            }
-
-            ColumnLayout {
-                id: details
-
-                spacing: 0
-                Layout.fillWidth: true
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: Hypr.activeToplevel?.title ?? ""
-                    font: Tokens.font.body.medium
-                    elide: Text.ElideRight
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: Hypr.activeToplevel?.lastIpcObject.class ?? ""
-                    color: Colours.palette.onSurfaceVariant
-                    elide: Text.ElideRight
-                }
-            }
-
-            Item {
-                implicitWidth: expandIcon.implicitHeight + Tokens.padding.small
-                implicitHeight: expandIcon.implicitHeight + Tokens.padding.small
-
-                Layout.alignment: Qt.AlignVCenter
-
-                StateLayer {
-                    radius: Tokens.rounding.large
-                    onClicked: root.popouts.detachRequested("winfo")
-                }
-
-                MaterialIcon {
-                    id: expandIcon
-
-                    anchors.centerIn: parent
-                    anchors.horizontalCenterOffset: font.pointSize * 0.05
-
-                    text: "chevron_right"
-
-                    fontStyle: Tokens.font.icon.large
-                }
+            CardHead {
+                image: Icons.getAppIcon(Hypr.activeToplevel?.lastIpcObject.class ?? "", "image-missing")
+                title: Hypr.activeToplevel?.title ?? ""
+                subtitle: Hypr.activeToplevel?.lastIpcObject.class ?? ""
+                opens: true
             }
         }
 
         ClippingWrapperRectangle {
             color: "transparent"
-            radius: Tokens.rounding.medium
+            radius: Tokens.rounding.extraLarge
 
             ScreencopyView {
-                id: preview
-
                 captureSource: Hypr.activeToplevel?.wayland ?? null
                 live: visible
 
